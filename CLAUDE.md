@@ -30,3 +30,11 @@
 - データの保存先だけは、Supabase の無料プランの上限（2つ）のため PUMPS と同じプロジェクトを借りている（安部さんが有料化しないと決定）。使うのは kenko_ で始まる表・関数だけ。管理者は `kenko_admins`、知らせは `kenko_notices`（管理画面の上に出る）
 - ログインのメールのリンクは、Supabase が認める行き先が PUMPS のアドレスだけのため pumps-tracker-v2.vercel.app/kenkou-keiei/admin に向け、pumps-tracker-v2 の vercel.json の転送で haki-pro.com へすぐ移している（画面は出ない）
 - 運用・所見の書き方は `shindan/docs/kenko-shindan.md`
+
+## トレンドのAI道具を組み込み（2026-11-30 オーナー指示「これ組み込んどいて」）
+
+- 3リポジトリ共通で、コードレビューと Web部品集の2プラグインを `.claude/settings.json` に入れた（pumps-tracker-v2 と同じ内容。直すときは3つとも同じに）
+  - `open-code-review`（Alibaba, Apache-2.0, v1.14.4）：コードの問題を自動で指摘。**委任モード**なら **別の API キー不要**（Claude 自身のモデルでレビュー）。本体 `ocr` は新設の起動時フック `.claude/hooks/session-start.sh` が版固定で入れる。「このコードをレビューして」で動く
+  - `astryx`（Meta, MIT, ベータ）：Web画面の部品集（Reactの部品150個）のエージェント向け案内。**実際に部品を描画するには React 19 以上**が必要（`npm install @astryxdesign/core @astryxdesign/theme-neutral @stylexjs/stylex`）。company-website=素のHTML・kenkou=Next.js のため、新しく React 19 の画面を作るときの部品集として使う。既存の見た目の決まり（unslop・オレンジ・Zen Kaku Gothic・アイコンを入れない等）が優先
+- `ffmpeg-skill`（動画編集）は PUMPS だけに入れた（websites では動画を作らないため）
+- `Claude-BugHunter` は入れていない（よそのシステムを攻撃する用途で事業に用途がないため）
