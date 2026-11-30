@@ -21,3 +21,12 @@
 - `.claude/skills/model-router/`：頼まれた文を Haiku が判定し、簡単→Haiku の助手、ふつう→Sonnet の助手、難しい→Opus が自分で作業する。置くだけで毎回自動で入る
 - 送る文面・個人情報・本番の公開は安いモデルに任せない。「Opusで」「Haikuで」と書けばその通り。決まりと直し方は同じフォルダの README.md
 - 元は pumps-tracker-v2 の同じフォルダ。直すときは3つのリポジトリ（pumps-tracker-v2・company-website・kenkou-keiei-lp）すべてを同じ中身にする
+
+## 健康と働き方の診断（`shindan/`。2026-11-30 PUMPS から引っ越し）
+
+- 2026-11-30 安部さん指摘「何で pumps のアプリにこれ入れてるの？健康経営のものだから、野球スクールのアプリに入れないで」。それまで pumps-tracker-v2 の中にあった診断（アンケート・管理画面・報告書・申し込み・ご担当者ページ）を、ここの `shindan/` に移した
+- **HAKI pro の物は PUMPS（野球スクール）のリポジトリ・アプリ・受信箱・ログインに入れない**。新しく作るときも最初から分ける
+- `shindan/` は独立した Vite＋React の作り（LP の Next.js とは別。`tsconfig.json` で除外済み）。公開先は Vercel のプロジェクト `haki-kenko-shindan`（Root Directory `shindan`）。haki-pro.com/kenkou-keiei/ は haki-pro-website の vercel.json がそこを取り込む
+- データの保存先だけは、Supabase の無料プランの上限（2つ）のため PUMPS と同じプロジェクトを借りている（安部さんが有料化しないと決定）。使うのは kenko_ で始まる表・関数だけ。管理者は `kenko_admins`、知らせは `kenko_notices`（管理画面の上に出る）
+- ログインのメールのリンクは、Supabase が認める行き先が PUMPS のアドレスだけのため pumps-tracker-v2.vercel.app/kenkou-keiei/admin に向け、pumps-tracker-v2 の vercel.json の転送で haki-pro.com へすぐ移している（画面は出ない）
+- 運用・所見の書き方は `shindan/docs/kenko-shindan.md`
