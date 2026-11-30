@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/kenkou-keiei/k/:path*", "destination": "/:path*" },
+    { "source": "/", "destination": "/kenko.html" },
+    { "source": "/kenkou-keiei", "destination": "/kenko.html" },
+    { "source": "/kenkou-keiei/", "destination": "/kenko.html" },
+    { "source": "/kenkou-keiei/admin", "destination": "/kenko-admin.html" },
+    { "source": "/kenkou-keiei/sample", "destination": "/kenko-admin.html" },
+    { "source": "/kenkou-keiei/apply", "destination": "/kenko-admin.html" },
+    { "source": "/kenkou-keiei/manage", "destination": "/kenko-admin.html" }
+  ]
+}
