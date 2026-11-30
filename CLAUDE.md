@@ -26,7 +26,7 @@
 
 - 2026-11-30 安部さん指摘「何で pumps のアプリにこれ入れてるの？健康経営のものだから、野球スクールのアプリに入れないで」。それまで pumps-tracker-v2 の中にあった診断（アンケート・管理画面・報告書・申し込み・ご担当者ページ）を、ここの `shindan/` に移した
 - **HAKI pro の物は PUMPS（野球スクール）のリポジトリ・アプリ・受信箱・ログインに入れない**。新しく作るときも最初から分ける
-- `shindan/` は独立した Vite＋React の作り（LP の Next.js とは別。`tsconfig.json` で除外済み）。公開先は Vercel のプロジェクト `haki-kenko-shindan`（Root Directory `shindan`）。haki-pro.com/kenkou-keiei/ は haki-pro-website の vercel.json がそこを取り込む
+- `shindan/` は独立した Vite＋React の作り（LP の Next.js とは別。`tsconfig.json` で除外済み）。**公開は `cd shindan && npm run publish`** で、組み立てた物が haki-pro-website の `kenkou-keiei/k/` に入る。haki-pro-website を main に入れると haki-pro.com/kenkou-keiei/ に出る（Vercel の新しいプロジェクトはこの作業環境の権限では作れなかったため）
 - データの保存先だけは、Supabase の無料プランの上限（2つ）のため PUMPS と同じプロジェクトを借りている（安部さんが有料化しないと決定）。使うのは kenko_ で始まる表・関数だけ。管理者は `kenko_admins`、知らせは `kenko_notices`（管理画面の上に出る）
 - ログインのメールのリンクは、Supabase が認める行き先が PUMPS のアドレスだけのため pumps-tracker-v2.vercel.app/kenkou-keiei/admin に向け、pumps-tracker-v2 の vercel.json の転送で haki-pro.com へすぐ移している（画面は出ない）
 - 運用・所見の書き方は `shindan/docs/kenko-shindan.md`

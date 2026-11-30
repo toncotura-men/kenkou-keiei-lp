@@ -11,8 +11,8 @@
 | https://haki-pro.com/kenkou-keiei/admin | オーナー（管理者） | 会社の登録・QR とお知らせの紙・報告書（PDF 保存）・所見の編集・測り直し |
 | https://haki-pro.com/kenkou-keiei/sample | 営業で見せる | 架空の「サンプル株式会社」48人の報告書（ログイン不要） |
 
-- **PUMPS アプリとは別物**（2026-11-30 安部さん指示「健康経営のものだから、野球スクールのアプリに入れないで」）。プログラムはリポジトリ kenkou-keiei-lp の `shindan/`、公開先は Vercel のプロジェクト `haki-kenko-shindan`（Root Directory は `shindan`）
-- アドレスは haki-pro.com（haki-pro-website の vercel.json が haki-kenko-shindan の中身を取り込む）。ロゴ・アドレスは `src/kenko/site.js`
+- **PUMPS アプリとは別物**（2026-11-30 安部さん指示「健康経営のものだから、野球スクールのアプリに入れないで」）。プログラムはリポジトリ kenkou-keiei-lp の `shindan/`。公開は `shindan` で `npm run publish` → haki-pro-website の `kenkou-keiei/k/` に入り、haki-pro-website の main に入れると公開
+- アドレスは haki-pro.com（haki-pro-website の vercel.json がそのファイルを出す）。ロゴ・アドレスは `src/kenko/site.js`
 - データの保存先（Supabase）だけは、無料プランの上限（2つ）のため PUMPS と同じプロジェクト（vazmvcuxmfbhbiakdfoc）を借りている。使う表・関数は kenko_ で始まる物だけ。PUMPS の表（profiles・notifications など）は使わない。有料にしたら専用の保存先へ移す
 - 部品は `src/kenko/`（質問 `questions.js`・集計 `analyze.js`・報告書 `Report.jsx`・管理 `Admin.jsx`・見本 `sample.js`）
 - DB は `supabase/migration_kenko_survey.sql`（表 `kenko_campaigns`・`kenko_responses`、関数 `kenko_submit` など）と `supabase/migration_kenko_separate.sql`（管理者名簿・お知らせ）
