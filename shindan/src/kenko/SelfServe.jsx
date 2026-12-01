@@ -1,5 +1,6 @@
 // 会社のご担当者が自分で進めるページ（ログイン不要）。2026-11-27 安部さん指示「なんで俺が押さないといけないの」
 // ・申し込み（/kenkou-keiei/apply）→ その会社専用のご担当者ページ（/kenkou-keiei/manage?t=合言葉）ができる
+// ・2026-12-01 から、申し込みは「承認待ち」。担当者が伺い、HAKI pro が管理画面で承認すると QR が出る
 // ・ご担当者ページ：QR とお知らせの紙・回答数・締め切ったら報告書（5人以上）・半年後の測り直しの回
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -11,7 +12,7 @@ const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
 const jp = d => { if (!d) return ''; const [, m, dd] = String(d).slice(0, 10).split('-'); return `${+m}月${+dd}日` }
 const ERR = {
   company: '会社名を入れてください', name: 'お名前を入れてください', email: 'メールアドレスを確かめてください',
-  target: '対象の社員数は5人以上で入れてください（5人より少ないと、名前なしを守れないため）', start: '受付の始まりは、今日から90日以内の日にしてください',
+  target: '対象の社員数は5人以上で入れてください（5人より少ないと、名前なしを守れないため）', phone: '電話番号を確かめてください（市外局番から）', note: 'ご希望は1000文字までにしてください',
   consent: '個人情報の取り扱いに同意してください', departments: '部署の名前は1つ30文字までにしてください', limit: '申し込みが多すぎます。明日もう一度お試しください',
 }
 
@@ -25,7 +26,7 @@ function Head({ title, children }) {
 }
 
 export function Apply() {
-  const [f, setF] = useState({ company: '', name: '', email: '', target: '', departments: '', start: today(), weeks: 2, consent: false })
+  const [f, setF] = useState({ company: '', name: '', email: '', phone: '', target: '', note: '', consent: false })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
@@ -34,8 +35,8 @@ export function Apply() {
     if (busy) return
     setBusy(true); setMsg('')
     const { data, error } = await supabase.rpc('kenko_apply', { p: {
-      company: f.company, name: f.name, email: f.email, target: String(f.target).replace(/[^0-9]/g, ''),
-      departments: f.departments.split(/[、,，\n]/), start: f.start, weeks: f.weeks, consent: f.consent,
+      company: f.company, name: f.name, email: f.email, phone: f.phone, target: String(f.target).replace(/[^0-9]/g, ''),
+      note: f.note, consent: f.consent,
     } })
     setBusy(false)
     if (error) { setMsg(Object.entries(ERR).find(([k]) => error.message.includes(k))?.[1] || '送れませんでした。もう一度お試しください'); return }
@@ -46,40 +47,36 @@ export function Apply() {
       <input className="txt" style={{ minHeight: 48 }} value={f[k]} onChange={e => set(k, e.target.value)} {...props} />
       {note && <p className="lead" style={{ fontSize: 13, margin: '6px 0 0' }}>{note}</p>}</div>
   )
+  // 2026-12-01 安部さん指示：申し込みは受付だけ。担当者が伺って説明し、HAKI pro が承認してから QR を出す
   return (
-    <Head title="健康と働き方の診断　お申し込み">
-      <h1>社員の健康と働き方を<br />無料で診断します</h1>
+    <Head title="健康と働き方のアンケート　お申し込み">
+      <h1>社員の健康と働き方を<br />無料のアンケートで調べます</h1>
       <p className="lead">社員の皆さんにスマホで答えてもらい（約15分・名前なし）、会社の健康の課題と、体調不良による損失の見込みを報告書にまとめます。</p>
       <div className="card-note" style={{ paddingLeft: 16 }}>
         <b>申し込んだあとの流れ</b>
         <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
-          <li>このページで申し込むと、御社専用の「ご担当者ページ」がすぐにできます</li>
-          <li>ご担当者ページの QR コードの紙か文面を、社内に配ってください</li>
-          <li>締め切りの翌日、同じご担当者ページに報告書が出ます（PDF で保存できます）</li>
-          <li>半年後の測り直しも、同じページに出ます</li>
+          <li>担当者から、お電話かメールでご連絡します</li>
+          <li>担当者が御社に伺い、アンケートの進め方をご説明します。受付の期間もここで決めます</li>
+          <li>受付が始まると、御社専用の「ご担当者ページ」に QR コードが出ます。社内に配ってください</li>
+          <li>締め切りのあと、報告書をもとに、御社の課題と最初に打つ手をお伝えします</li>
+          <li>半年後に、同じアンケートで測り直します</li>
         </ol>
       </div>
       <form onSubmit={send}>
         {F('会社名', 'company', { autoComplete: 'organization' })}
         {F('ご担当者のお名前', 'name', { autoComplete: 'name' })}
         {F('ご担当者のメールアドレス', 'email', { type: 'email', autoComplete: 'email' })}
-        {F('アンケートに答える社員の人数', 'target', { inputMode: 'numeric' }, '5人以上。報告書の損失の見込みは、この人数で計算します')}
-        <div className="q"><div className="q-label">部署（なくても大丈夫です）</div>
-          <textarea className="txt" value={f.departments} onChange={e => set('departments', e.target.value)} placeholder="例：総務部、製造部、営業部" />
-          <p className="lead" style={{ fontSize: 13, margin: '6px 0 0' }}>入れると、部署ごとの比べが報告書に入ります（答えた人が5人以上の部署だけ）</p></div>
-        {F('受付の始まり', 'start', { type: 'date', min: today() })}
-        <div className="q"><div className="q-label">受付の長さ</div>
-          <div className="opts" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
-            {[1, 2, 3, 4].map(w => <button type="button" key={w} className={'opt' + (f.weeks === w ? ' on' : '')} style={{ justifyContent: 'center' }} onClick={() => set('weeks', w)}>{w}週間</button>)}
-          </div>
-          <p className="lead" style={{ fontSize: 13, margin: '6px 0 0' }}>締め切りは {jp(addDays(f.start, f.weeks * 7 - 1))} です</p></div>
+        {F('ご担当者の電話番号', 'phone', { type: 'tel', autoComplete: 'tel', inputMode: 'tel' }, '伺う日を決めるご連絡に使います')}
+        {F('アンケートに答える社員の人数', 'target', { inputMode: 'numeric' }, '5人以上。名前なしを守るため、5人より少ないとお受けできません')}
+        <div className="q"><div className="q-label">ご希望・ご質問（なくても大丈夫です）</div>
+          <textarea className="txt" maxLength={1000} value={f.note} onChange={e => set('note', e.target.value)} placeholder="例：来月中に伺ってほしい、部署ごとの比べもほしい" /></div>
         <label className="q" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
           <input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} style={{ width: 22, height: 22, marginTop: 3 }} />
-          <span style={{ fontSize: 14 }}>個人情報の取り扱いに同意します。ご担当者の会社名・お名前・メールアドレスは、この診断のご連絡のためだけに HAKI pro が使います。社員の回答は名前なしで集め、5人より少ない集まり（部署など）の数字は報告書に出しません。</span>
+          <span style={{ fontSize: 14 }}>個人情報の取り扱いに同意します。ご担当者の会社名・お名前・メールアドレス・電話番号は、このアンケートのご連絡のためだけに HAKI pro が使います。社員の回答は名前なしで集め、5人より少ない集まり（部署など）の数字は報告書に出しません。</span>
         </label>
         {msg && <p className="sv-msg">{msg}</p>}
         <div className="sv-nav"><div className="sv-nav-in">
-          <button className="btn btn-main" type="submit" disabled={busy}>{busy ? '申し込んでいます…' : '無料で申し込む'}</button>
+          <button className="btn btn-main" type="submit" disabled={busy}>{busy ? '送っています…' : '無料で申し込む'}</button>
         </div></div>
       </form>
     </Head>
@@ -107,6 +104,28 @@ export function Manage() {
   const company = list[0].company
   async function copy() { try { await navigator.clipboard.writeText(pageUrl); setCopied(true) } catch { setCopied(false) } }
   const mail = `mailto:?subject=${encodeURIComponent(`【保存用】${company} 健康と働き方の診断 ご担当者ページ`)}&body=${encodeURIComponent(`報告書もこのページに出ます。\n${pageUrl}`)}`
+  if (list.every(c => c.status === 'pending')) return (
+    <Head title={`${company}　ご担当者ページ`}>
+      <h1>{company} 様<br />お申し込みを受け付けました</h1>
+      <div className="card-note" style={{ paddingLeft: 16 }}>
+        <b>このあとの流れ</b>
+        <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+          <li>担当者から、お電話かメールでご連絡し、伺う日を決めます</li>
+          <li>伺ったときに、アンケートの進め方と受付の期間を決めます</li>
+          <li>受付が始まると、このページに QR コードとお知らせの紙が出ます</li>
+        </ol>
+      </div>
+      <div className="card-note" style={{ paddingLeft: 16 }}>
+        <b>このページのアドレスを保存しておいてください</b>
+        <p style={{ margin: '4px 0 10px', fontSize: 14 }}>QR コードも報告書も、このページに出ます。</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn btn-sub" onClick={copy}>{copied ? '写しました' : 'このページのアドレスを写す'}</button>
+          <a className="btn btn-sub" href={mail} style={{ display: 'inline-grid', placeItems: 'center', textDecoration: 'none', color: 'var(--ink)' }}>自分のメールに送る</a>
+        </div>
+      </div>
+      <p className="lead" style={{ fontSize: 13 }}>ご不明な点は info@haki-pro.com までご連絡ください。</p>
+    </Head>
+  )
   return (
     <Head title={`${company}　ご担当者ページ`}>
       <h1>{company} 様<br />ご担当者ページ</h1>
@@ -126,7 +145,7 @@ export function Manage() {
         <li>締め切りの翌日、このページの「報告書を見る」から報告書を開き、「PDF で保存・印刷」で保存できます</li>
       </ol>
 
-      {list.map(c => {
+      {list.filter(c => c.status !== 'pending').map(c => {
         const rate = Math.min(1, c.n / c.target)
         const ready = c.status === 'closed' && c.n >= 5
         return (

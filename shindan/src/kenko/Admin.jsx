@@ -11,7 +11,7 @@ const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
 const addDays = (d, n) => new Date(new Date(d + 'T00:00:00Z').getTime() + n * 864e5).toISOString().slice(0, 10)
 const fmt = d => { if (!d) return ''; const [, m, dd] = d.split('-'); return `${+m}/${+dd}` }
 const jp = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${y}年${+m}月${+dd}日` }
-const STATUS = { draft: '予定', open: '受付中', closed: '締め切り' }
+const STATUS = { pending: '申し込み・承認待ち', draft: '予定', open: '受付中', closed: '締め切り' }
 
 export default function Admin() {
   // 会社のご担当者が自分で使うページ（ログイン不要）
@@ -166,14 +166,17 @@ function Console() {
           <div className="q" key={c.id}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
               <div className="q-label" style={{ margin: 0 }}>{c.company_name}<span className="q-note">第{c.round}回</span></div>
-              <span style={{ fontSize: 13, fontWeight: 700, color: c.status === 'open' ? 'var(--accent)' : 'var(--sub)' }}>{STATUS[c.status]}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: c.status === 'open' || c.status === 'pending' ? 'var(--accent)' : 'var(--sub)' }}>{STATUS[c.status]}</span>
             </div>
-            {c.source === 'self' && <p className="lead" style={{ margin: '4px 0 0', fontSize: 13 }}>ご担当者が申し込み：{c.contact_name}（{c.contact_email}）・<a href={`${PUBLIC}/manage?t=${c.manage_token}`} target="_blank" rel="noreferrer">ご担当者ページ</a></p>}
-            <p className="lead" style={{ margin: '4px 0 10px' }}>{fmt(c.start_date)}〜{fmt(c.end_date)}　回答 <b style={{ color: 'var(--ink)' }}>{n}人</b>／{c.target_count}人（{Math.round(n / c.target_count * 100)}%）{c.commentary ? '　所見あり' : ''}</p>
+            {c.source === 'self' && <p className="lead" style={{ margin: '4px 0 0', fontSize: 13 }}>ご担当者が申し込み：{c.contact_name}（{c.contact_email}{c.contact_phone ? `・${c.contact_phone}` : ''}）・<a href={`${PUBLIC}/manage?t=${c.manage_token}`} target="_blank" rel="noreferrer">ご担当者ページ</a></p>}
+            {c.request_note && <p className="lead" style={{ margin: '4px 0 0', fontSize: 13 }}>ご希望：{c.request_note}</p>}
+            {c.status === 'pending' ? <p className="lead" style={{ margin: '4px 0 10px' }}>担当者から連絡して伺う日を決め、説明のあと「承認して受付を始める」を押してください。押すまで QR は出ず、回答も受け付けません。</p> :
+            <p className="lead" style={{ margin: '4px 0 10px' }}>{fmt(c.start_date)}〜{fmt(c.end_date)}　回答 <b style={{ color: 'var(--ink)' }}>{n}人</b>／{c.target_count}人（{Math.round(n / c.target_count * 100)}%）{c.commentary ? '　所見あり' : ''}</p>}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {c.status === 'pending' ? <button className="btn btn-main" style={{ flex: 'none' }} onClick={() => setView({ kind: 'edit', camp: c })}>承認して受付を始める</button> : <>
               <button className="btn btn-sub" onClick={() => setView({ kind: 'poster', camp: c })}>QR とお知らせ</button>
               <button className="btn btn-sub" disabled={n === 0} onClick={() => setView({ kind: 'report', camp: c })}>報告書</button>
-              <button className="btn btn-sub" onClick={() => setView({ kind: 'edit', camp: c })}>直す</button>
+              <button className="btn btn-sub" onClick={() => setView({ kind: 'edit', camp: c })}>直す</button></>}
               {c.status === 'closed' && !list.some(x => x.previous_id === c.id) &&
                 <button className="btn btn-sub" onClick={() => setView({ kind: 'edit', from: c })}>測り直しを作る</button>}
             </div>
@@ -193,6 +196,7 @@ function Edit({ camp, from, onDone }) {
   const [f, setF] = useState({ ...base, departments: (base.departments || []).join('、'), commentary: base.commentary || '' })
   const [msg, setMsg] = useState('')
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
+  const pending = camp?.status === 'pending'
   async function save() {
     const row = {
       company_name: f.company_name.trim(), target_count: Number(f.target_count),
@@ -203,7 +207,8 @@ function Edit({ camp, from, onDone }) {
     if (!row.company_name || !(row.target_count > 0) || row.end_date < row.start_date) { setMsg('会社名・社員数・期間を確かめてください'); return }
     let error
     if (camp) {
-      const st = camp.status === 'closed' && row.end_date >= today() ? { status: 'open', closed_at: null } : camp.status === 'draft' && row.start_date <= today() ? { status: 'open' } : {}
+      const st = pending ? { status: row.start_date > today() ? 'draft' : 'open', approved_at: new Date().toISOString() }
+        : camp.status === 'closed' && row.end_date >= today() ? { status: 'open', closed_at: null } : camp.status === 'draft' && row.start_date <= today() ? { status: 'open' } : {}
       ;({ error } = await supabase.from('kenko_campaigns').update({ ...row, ...st, ...(row.commentary !== camp.commentary ? { commentary_at: new Date().toISOString() } : {}) }).eq('id', camp.id))
     } else {
       ;({ error } = await supabase.from('kenko_campaigns').insert({ ...row, round: base.round, previous_id: base.previous_id || null,
@@ -216,7 +221,8 @@ function Edit({ camp, from, onDone }) {
     <input className="txt" style={{ minHeight: 48 }} value={f[k]} onChange={e => set(k, e.target.value)} {...props} /></div>
   return (
     <div className="sv">
-      <h1>{camp ? '直す' : from ? `測り直し（第${base.round}回）` : '新しい会社を登録'}</h1>
+      <h1>{pending ? '承認して受付を始める' : camp ? '直す' : from ? `測り直し（第${base.round}回）` : '新しい会社を登録'}</h1>
+      {pending && <p className="lead">伺ったときに決めた受付の期間・部署を入れて「承認して受付を始める」を押すと、ご担当者ページに QR コードが出ます。</p>}
       {F('会社名', 'company_name')}
       {F('社員数（対象の人数）', 'target_count', { inputMode: 'numeric' })}
       <div className="q"><div className="q-label">部署（「、」で区切る。なければ空のまま）</div>
@@ -225,12 +231,12 @@ function Edit({ camp, from, onDone }) {
       {F('締め切り', 'end_date', { type: 'date' })}
       {F('1人あたりの年収（円・分からなければそのまま）', 'annual_salary', { inputMode: 'numeric' })}
       {F('1日あたりの給与（円・分からなければそのまま）', 'daily_wage', { inputMode: 'numeric' })}
-      {camp && <div className="q"><div className="q-label">HAKI pro からの所見（報告書の最後に載ります。毎週月曜に空なら自動で書き込みます）</div>
+      {camp && !pending && <div className="q"><div className="q-label">HAKI pro からの所見（報告書の最後に載ります。毎週月曜に空なら自動で書き込みます）</div>
         <textarea className="txt" style={{ minHeight: 180 }} maxLength={4000} value={f.commentary} onChange={e => set('commentary', e.target.value)} /></div>}
       {msg && <p className="sv-msg">{msg}</p>}
       <div className="sv-nav"><div className="sv-nav-in">
         <button className="btn btn-sub" onClick={onDone}>やめる</button>
-        <button className="btn btn-main" onClick={save}>保存</button>
+        <button className="btn btn-main" onClick={save}>{pending ? '承認して受付を始める' : '保存'}</button>
       </div></div>
     </div>
   )
