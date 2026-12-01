@@ -18,16 +18,12 @@
 - DB は `supabase/migration_kenko_survey.sql`（表 `kenko_campaigns`・`kenko_responses`、関数 `kenko_submit` など）と `supabase/migration_kenko_separate.sql`（管理者名簿・お知らせ）
 - 管理画面に入れるのは健康診断専用の名簿 `kenko_admins` に入っている人だけ（PUMPS の管理者かどうかは関係ない）。足すときは `insert into kenko_admins (user_id) select id from auth.users where email = '…'`
 
-## 2026-12-01 から：申し込みは「承認待ち」（安部さん指示「正規で申し込まないとできないように。担当の人が伺う」）
+## 【必須】2026-12-01 から HAKI pro オリジナルのアンケートは使わない
 
-| 順番 | 誰が | すること | するとどうなるか |
-|---|---|---|---|
-| 1 | 会社のご担当者 | https://haki-pro.com/kenkou-keiei/apply で会社名・名前・メール・電話・人数を入れて申し込む | 回が「承認待ち」で作られる。ご担当者ページには「担当者からご連絡します」だけが出る（QR は出ない・回答も受け付けない） |
-| 2 | 安部さん（担当者） | 管理画面のお知らせを見て電話・メールし、伺う（アクサ生命の担当者が同行） | 進め方と受付の期間を決める |
-| 3 | 安部さん | 管理画面の会社の行「承認して受付を始める」で受付の期間・部署を入れて押す | ご担当者ページに QR が出る。ここからは下の表の 2 番以降と同じ |
-
-- DB は `supabase/migration_kenko_request.sql`（status に pending、contact_phone・request_note・approved_at）
-- ホームページの説明は haki-pro.com/health-management/survey/。報告書の見本（/kenkou-keiei/sample）はホームページからはつながない（安部さん指示「アンケートはホームページの中には出さないで」。営業で直接見せる）
+- 安部さん指示「前作ってもらったハキプロのオリジナルのアンケートはなしでいい。アクサ生命のアンケートを受けてもらいたい」。企業には、担当者（アクサ生命の担当者）が伺って協力会社のアンケートを受けてもらう
+- haki-pro.com/kenkou-keiei/apply は「アンケートの申し込み」の受付だけ（会社名・名前・メール・電話・人数・ご希望）。申し込むと「受け付けました」の画面が出て、管理画面のお知らせに連絡先が出る。回は `pending` のまま（QR は出ない・回答も受け付けない・承認ボタンもない）
+- 下の仕組み（QR・報告書・測り直し）はプログラムとして残っているが、新しい会社には使わない。ホームページからもつながない
+- DB は `supabase/migration_kenko_request.sql`
 
 ## 運用の流れ（誰が何をするか）
 
