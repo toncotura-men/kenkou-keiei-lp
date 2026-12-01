@@ -1,8 +1,7 @@
 -- 健康と働き方のアンケート：申し込みは「受付」だけにし、HAKI pro が承認するまでアンケートを始められないようにする
 -- （2026-12-01 安部さん指示「ちゃんとこちらに正規で申し込まないとできないようにして。担当の人が伺う」）
 -- ・kenko_apply は回を「承認待ち（pending）」で作るだけ。QR は出ない（kenko_submit / kenko_campaign_info は open のときだけ受け付ける）
--- ・担当者が連絡して伺い、説明のあと、管理画面の「承認して受付を始める」で受付の日を決めると draft / open になる
--- ・ご担当者ページは、承認待ちの間「担当者からご連絡します」とだけ出す
+-- ・2026-12-01 同日の続き：HAKI pro オリジナルのアンケートは使わない（安部さん指示）。申し込みは協力会社のアンケートの受付として記録するだけで、承認して始めることはしない
 
 alter table public.kenko_campaigns drop constraint if exists kenko_campaigns_status_check;
 alter table public.kenko_campaigns add constraint kenko_campaigns_status_check
@@ -44,7 +43,7 @@ begin
       v_token, v_name, v_email, v_phone, v_note, 'self',
       (select labels from public.kenko_campaigns where labels is not null order by created_at desc limit 1));
   perform public.kenko_notify('アンケートの申し込み：' || v_company || '（' || v_target || '人）',
-    '担当者から ' || v_name || ' 様（' || v_phone || '）に連絡し、伺う日を決めてください。説明のあと、この画面の「承認して受付を始める」で受付の日を決めると、ご担当者ページに QR が出ます。');
+    '担当者から ' || v_name || ' 様（' || v_phone || '）に連絡し、伺う日を決めてください。');
   return jsonb_build_object('token', v_token);
 end $$;
 

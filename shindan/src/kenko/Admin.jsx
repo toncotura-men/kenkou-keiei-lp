@@ -11,7 +11,7 @@ const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
 const addDays = (d, n) => new Date(new Date(d + 'T00:00:00Z').getTime() + n * 864e5).toISOString().slice(0, 10)
 const fmt = d => { if (!d) return ''; const [, m, dd] = d.split('-'); return `${+m}/${+dd}` }
 const jp = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${y}年${+m}月${+dd}日` }
-const STATUS = { pending: '申し込み・承認待ち', draft: '予定', open: '受付中', closed: '締め切り' }
+const STATUS = { pending: 'アンケートの申し込み', draft: '予定', open: '受付中', closed: '締め切り' }
 
 export default function Admin() {
   // 会社のご担当者が自分で使うページ（ログイン不要）
@@ -170,10 +170,10 @@ function Console() {
             </div>
             {c.source === 'self' && <p className="lead" style={{ margin: '4px 0 0', fontSize: 13 }}>ご担当者が申し込み：{c.contact_name}（{c.contact_email}{c.contact_phone ? `・${c.contact_phone}` : ''}）・<a href={`${PUBLIC}/manage?t=${c.manage_token}`} target="_blank" rel="noreferrer">ご担当者ページ</a></p>}
             {c.request_note && <p className="lead" style={{ margin: '4px 0 0', fontSize: 13 }}>ご希望：{c.request_note}</p>}
-            {c.status === 'pending' ? <p className="lead" style={{ margin: '4px 0 10px' }}>担当者から連絡して伺う日を決め、説明のあと「承認して受付を始める」を押してください。押すまで QR は出ず、回答も受け付けません。</p> :
+            {c.status === 'pending' ? <p className="lead" style={{ margin: '4px 0 10px' }}>アンケートの申し込みです。担当者から連絡して、伺う日を決めてください。</p> :
             <p className="lead" style={{ margin: '4px 0 10px' }}>{fmt(c.start_date)}〜{fmt(c.end_date)}　回答 <b style={{ color: 'var(--ink)' }}>{n}人</b>／{c.target_count}人（{Math.round(n / c.target_count * 100)}%）{c.commentary ? '　所見あり' : ''}</p>}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {c.status === 'pending' ? <button className="btn btn-main" style={{ flex: 'none' }} onClick={() => setView({ kind: 'edit', camp: c })}>承認して受付を始める</button> : <>
+              {c.status === 'pending' ? null : <>
               <button className="btn btn-sub" onClick={() => setView({ kind: 'poster', camp: c })}>QR とお知らせ</button>
               <button className="btn btn-sub" disabled={n === 0} onClick={() => setView({ kind: 'report', camp: c })}>報告書</button>
               <button className="btn btn-sub" onClick={() => setView({ kind: 'edit', camp: c })}>直す</button></>}

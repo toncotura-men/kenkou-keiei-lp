@@ -24,6 +24,8 @@
 
 ## 健康と働き方の診断（`shindan/`。2026-11-30 PUMPS から引っ越し）
 
+- **【必須】HAKI pro オリジナルのアンケート（QR・報告書・測り直し）は新しい会社に使わない**（2026-12-01 安部さん「オリジナルのアンケートはなしでいい。アクサ生命のアンケートを受けてもらいたい」）。/kenkou-keiei/apply は申し込みの受付だけ。担当者が伺う
+
 - 2026-11-30 安部さん指摘「何で pumps のアプリにこれ入れてるの？健康経営のものだから、野球スクールのアプリに入れないで」。それまで pumps-tracker-v2 の中にあった診断（アンケート・管理画面・報告書・申し込み・ご担当者ページ）を、ここの `shindan/` に移した
 - **HAKI pro の物は PUMPS（野球スクール）のリポジトリ・アプリ・受信箱・ログインに入れない**。新しく作るときも最初から分ける
 - `shindan/` は独立した Vite＋React の作り（LP の Next.js とは別。`tsconfig.json` で除外済み）。**公開は `cd shindan && npm run publish`** で、組み立てた物が haki-pro-website の `kenkou-keiei/k/` に入る。haki-pro-website を main に入れると haki-pro.com/kenkou-keiei/ に出る（Vercel の新しいプロジェクトはこの作業環境の権限では作れなかったため）
