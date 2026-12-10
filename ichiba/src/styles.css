@@ -320,3 +320,23 @@ main { min-height: 70vh; padding-bottom: 96px; }
 .shop-head.has-face { grid-template-columns: auto 1fr; align-items: start; }
 @media (max-width: 520px) { .shop-head.has-face { grid-template-columns: 1fr; } }
 .pd-shop.with-face { display: flex; gap: 12px; align-items: center; }
+
+/* ボタンの形：版ずれの影（2026-12-10 安部さんが見本の C を選んだ）
+   太い線・角はほぼ四角・右下にずらした濃い影。押すと影の上に沈む */
+.btn { border: 2px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); box-shadow: 4px 4px 0 var(--ink); letter-spacing: .06em; transition: transform .12s var(--ease), box-shadow .12s var(--ease), background .15s; }
+.btn:hover { border-color: var(--ink); background: #faf8f3; }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.btn:disabled { transform: none; box-shadow: 4px 4px 0 var(--ink); }
+.btn.ink { background: #ff914d; border-color: var(--ink); color: var(--ink); }
+.btn.ink:hover { background: #f5843e; }
+.btn.main { background: var(--main); border-color: var(--ink); color: #fff; }
+.btn.main:hover { background: var(--main-press); }
+.btn.small { box-shadow: 3px 3px 0 var(--ink); }
+.btn.small:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.btn.danger { color: var(--shu); border-color: var(--shu); box-shadow: 4px 4px 0 var(--shu); }
+.btn.quiet, .btn.quiet:hover, .btn.quiet:active, .btn.quiet:disabled { border: 0; background: transparent; box-shadow: none; transform: none; letter-spacing: .02em; }
+/* 数量の増減もボタンと同じ形に */
+.qty { border: 2px solid var(--ink); border-radius: 2px; box-shadow: 4px 4px 0 var(--ink); }
+.line .qty { box-shadow: 3px 3px 0 var(--ink); }
+.qty output { border-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }

@@ -302,7 +302,7 @@ export default function Sell() {
         <p>国内で食品を作っている方のための出店です。原材料と使っていない添加物を、そのまま伝えられます。</p>
       </div>
       {error && <ErrorMsg error={error} />}
-      {!user ? <NeedLogin next="/sell" text="出店の条件と申し込みは、ログインしてから見られます。" /> : (
+      {!user ? <NeedLogin next="/sell" scene={false} text="出店の条件と申し込みは、ログインしてから見られます。" /> : (
         <div className="panel stack">
           <Terms />
           <ShopForm onSaved={() => { say('申し込みました'); reload() }} />

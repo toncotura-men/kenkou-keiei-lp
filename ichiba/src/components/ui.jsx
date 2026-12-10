@@ -93,10 +93,10 @@ export function ErrorMsg({ error, onRetry }) {
   return <div className="msg err" role="alert">{error}{onRetry && <> <button className="btn quiet small" onClick={onRetry}>もう一度</button></>}</div>
 }
 
-export function NeedLogin({ next, text = 'この画面はログインすると使えます。' }) {
+export function NeedLogin({ next, text = 'この画面はログインすると使えます。', scene = true }) {
   return (
     <div className="empty">
-      <ToteScene />
+      {scene && <ToteScene />}
       <p>{text}</p>
       <Link className="btn ink" to={`/login?next=${encodeURIComponent(next)}`}>ログインする</Link>
     </div>
