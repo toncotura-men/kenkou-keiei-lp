@@ -1,6 +1,6 @@
 // さがす画面：原材料と「使っていない添加物」で絞りこむ
 import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import { CATEGORIES, FREE_OF } from '../lib/constants.js'
 import { useLoad } from '../lib/store.jsx'
@@ -35,6 +35,7 @@ export default function Home() {
           <Logo className="big" />
           <h1 className="mission"><Ph>10年後の自分に、／胸を張れるものを。</Ph></h1>
           <p className="sub"><Ph>国産の食品を、／作り手から直接買える通販です。／原材料と、使っていない添加物から／探せます。</Ph></p>
+          <Link className="why-link" to="/about">WANOBA をつくった理由</Link>
         </div>
         <Market />
         <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); set('q', new FormData(e.currentTarget).get('q').trim()) }}>
