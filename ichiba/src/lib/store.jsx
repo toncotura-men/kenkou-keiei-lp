@@ -24,7 +24,7 @@ export function StoreProvider({ children }) {
     api.profile().then(setProfile).catch(() => {})
     api.favoriteIds().then((ids) => setFavs(new Set(ids))).catch(() => {})
   }, [user])
-  useEffect(() => { localStorage.setItem(CART_KEY, JSON.stringify(cart)) }, [cart])
+  useEffect(() => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)) } catch { /* 保存できない端末 */ } }, [cart])
 
   const say = useCallback((text, link) => {
     setToast({ text, link, id: Date.now() })
