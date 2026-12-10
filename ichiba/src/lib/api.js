@@ -179,6 +179,7 @@ const real = {
   },
   async decideShop(id, status) { must(await sb.from('shops').update({ status }).eq('id', id)) },
   async decideProduct(id, status, reason = null) { must(await sb.from('products').update({ status, reject_reason: reason }).eq('id', id)) },
+  async feeRate() { return Number(must(await sb.from('platform_settings').select('fee_rate').single()).fee_rate) },
   async saveFeeRate(rate) { must(await sb.from('platform_settings').update({ fee_rate: rate, updated_at: new Date().toISOString() }).eq('id', true)) },
 }
 
@@ -349,6 +350,7 @@ const demo = {
   },
   async decideShop(id, status) { D.shops.find((s) => s.id === id).status = status; save() },
   async decideProduct(id, status, reason = null) { Object.assign(D.products.find((p) => p.id === id), { status, reject_reason: reason }); save() },
+  async feeRate() { need(); return D.settings.fee_rate },
   async saveFeeRate(rate) { D.settings.fee_rate = rate; save() },
   resetDemo() { D = seed(); save(); listeners.forEach((f) => f(null)) },
 }

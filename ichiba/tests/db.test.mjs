@@ -33,6 +33,7 @@ async function setup() {
   await db.exec(STUB)
   await db.exec(readFileSync(new URL('../supabase/migrations/0001_init.sql', import.meta.url), 'utf8'))
   await db.exec(readFileSync(new URL('../supabase/migrations/0002_shop_photo.sql', import.meta.url), 'utf8'))
+  await db.exec(readFileSync(new URL('../supabase/migrations/0003_settings_private.sql', import.meta.url), 'utf8'))
   await db.exec(GRANTS)
   for (const [k, id] of Object.entries(U)) await db.query('insert into auth.users values ($1,$2)', [id, k + '@example.jp'])
   await db.query("update profiles set role='admin' where id=$1", [U.admin])
@@ -72,7 +73,13 @@ async function world() {
 
 test('移行ファイルがそのまま流れる', async () => { await setup() })
 
-test('出品者の顔写真は、このアプリの保存場所の物だけ入れられる', async () => {
+test('手数料の率は、ログインしていない人には見えない', async () => {
+  const db = await setup()
+  assert.equal((await as(db, 'anon', 'select fee_rate from platform_settings')).rows.length, 0)
+  assert.equal((await as(db, 'buyer', 'select fee_rate from platform_settings')).rows.length, 1)
+})
+
+test('出店者の顔写真は、このアプリの保存場所の物だけ入れられる', async () => {
   const db = await setup()
   const shop = (await as(db, 'seller', SHOP, [U.seller])).rows[0].id
   await as(db, 'seller', "update shops set photo_url=$1, photo_name='加茂 太郎' where id=$2",

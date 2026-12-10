@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, IS_DEMO } from '../lib/api.js'
-import { CARRIERS, PREF_NAMES, STORAGE, ZONES, yen } from '../lib/constants.js'
+import { CARRIERS, PREF_NAMES, STORAGE, ZONES, pct, yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
 import { ErrorMsg, Field, fmtDate, Loading, NeedLogin, ORDER_STATE, Ph, PRODUCT_STATE } from '../components/ui.jsx'
 import { StallScene } from '../components/Brand.jsx'
@@ -268,6 +268,25 @@ function Start({ shop, reload }) {
 
 const TABS = [['start', 'はじめに'], ['orders', '注文'], ['products', '商品'], ['rates', '送料'], ['info', 'お店の情報']]
 
+// 出店の条件（ログインした人だけに見せる。手数料は管理の画面の設定から出す）
+
+function Terms() {
+  const { data: rate } = useLoad(() => api.feeRate(), [])
+  return (
+    <section className="stack" style={{ gap: 12 }}>
+      <h2>出店の条件</h2>
+      <table className="spec">
+        <tbody>
+          <tr><th>出店の費用</th><td>無料（月の費用もなし）</td></tr>
+          <tr><th>手数料</th><td>{rate == null ? '読みこんでいます' : <>売れた商品代金の<span className="num">{pct(rate)}</span>（送料にはかかりません。決済の手数料もこの中に含みます）</>}</td></tr>
+          <tr><th>売上の受け取り</th><td>注文ごとに、決済の会社 Stripe のお店の口座へ送られ、Stripe から銀行口座へ入金されます</td></tr>
+          <tr><th>出店できる方</th><td>保健所の営業許可か営業届出があり、国内で作っている方。お酒は出品できません</td></tr>
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
 export default function Sell() {
   const { tab = 'start' } = useParams()
   const nav = useNavigate()
@@ -281,18 +300,13 @@ export default function Sell() {
         <StallScene />
         <h1><Ph>作った食品を、／原材料ごと／届ける。</Ph></h1>
         <p>国内で食品を作っている方のための出店です。原材料と使っていない添加物を、そのまま伝えられます。</p>
-        <table className="spec">
-          <tbody>
-            <tr><th>出店の費用</th><td>無料（月の費用もなし）</td></tr>
-            <tr><th>手数料</th><td>売れた商品代金の10%（送料にはかかりません。決済の手数料もこの中に含みます）</td></tr>
-            <tr><th>売上の受け取り</th><td>注文ごとに、決済の会社 Stripe のお店の口座へ送られ、Stripe から銀行口座へ入金されます</td></tr>
-            <tr><th>出店できる方</th><td>保健所の営業許可か営業届出があり、国内で作っている方。お酒は出品できません</td></tr>
-          </tbody>
-        </table>
       </div>
       {error && <ErrorMsg error={error} />}
-      {!user ? <NeedLogin next="/sell" text="出店の申し込みは、ログインしてから行います。" /> : (
-        <div className="panel"><ShopForm onSaved={() => { say('申し込みました'); reload() }} /></div>
+      {!user ? <NeedLogin next="/sell" text="出店の条件と申し込みは、ログインしてから見られます。" /> : (
+        <div className="panel stack">
+          <Terms />
+          <ShopForm onSaved={() => { say('申し込みました'); reload() }} />
+        </div>
       )}
     </div>
   )

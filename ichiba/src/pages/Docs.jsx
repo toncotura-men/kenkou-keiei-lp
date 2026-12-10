@@ -1,6 +1,10 @@
 // 文書：表示の見方・利用規約・個人情報の扱い・特定商取引法にもとづく表示・出店の決まり
 import { Link, useParams } from 'react-router-dom'
-import { APP_NAME, FREE_OF } from '../lib/constants.js'
+import { APP_NAME, FREE_OF, pct } from '../lib/constants.js'
+import { api } from '../lib/api.js'
+import { useLoad, useStore } from '../lib/store.jsx'
+import { Loading, NeedLogin } from '../components/ui.jsx'
+
 
 export const OPERATOR = {
   name: '株式会社HAKI pro',
@@ -117,6 +121,10 @@ function Privacy() {
 }
 
 function Seller() {
+  const { user } = useStore()
+  const { data: rate } = useLoad(() => (user ? api.feeRate() : null), [user?.id])
+  if (user === undefined) return <Loading />
+  if (!user) return <><h1>出店の決まり</h1><NeedLogin next="/docs/seller" text="出店の決まりは、ログインしてから見られます。" /></>
   return (
     <>
       <h1>出店の決まり</h1>
@@ -132,7 +140,7 @@ function Seller() {
       </ol>
       <h2>手数料と送金</h2>
       <ol>
-        <li>手数料は、売れた商品代金の10%です。送料にはかかりません。決済の会社の手数料も、この中に含まれます。</li>
+        <li>手数料は、売れた商品代金の<span className="num">{rate == null ? '…' : pct(rate)}</span>です。送料にはかかりません。決済の会社の手数料も、この中に含まれます。</li>
         <li>支払いが済むと、商品代金と送料から手数料を引いた額が、Stripe のお店の口座へ送られます。銀行口座への入金の時期は、Stripe の設定に従います。</li>
         <li>発送の前に注文を取り消した時は、送った額を戻して、お客様に返金します。</li>
       </ol>

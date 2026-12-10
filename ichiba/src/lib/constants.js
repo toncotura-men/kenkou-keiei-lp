@@ -40,3 +40,4 @@ export const trackingUrl = (carrier, no) => {
 }
 
 export const yen = (n) => (n == null ? '—' : `${Number(n).toLocaleString('ja-JP')}円`)
+export const pct = (r) => `${Math.round(r * 1000) / 10}%`
