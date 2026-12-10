@@ -19,6 +19,7 @@ const Post = lazy(() => import('./pages/Post.jsx'))
 const Sell = lazy(() => import('./pages/Sell.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Docs = lazy(() => import('./pages/Docs.jsx'))
+const About = lazy(() => import('./pages/About.jsx'))
 
 function Header() {
   const { count, bump } = useStore()
@@ -59,6 +60,7 @@ function Footer() {
     <footer className="foot">
       <div className="wrap foot-in">
         <nav aria-label="案内">
+          <Link to="/about">WANOBA について</Link>
           <Link to="/docs/guide">表示の見方</Link>
           <Link to="/post">商品を投稿する</Link>
           <Link to="/sell">出店する</Link>
@@ -110,6 +112,7 @@ function App() {
             <Route path="/sell/:tab" element={<Sell />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/docs/:name" element={<Docs />} />
+            <Route path="/about" element={<About />} />
             <Route path="*" element={<div className="wrap empty"><p>このページは見つかりませんでした。</p><Link className="btn" to="/">さがす画面へ</Link></div>} />
           </Routes>
         </Suspense>
