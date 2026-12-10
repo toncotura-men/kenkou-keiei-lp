@@ -34,3 +34,11 @@
 - データの保存先だけは、Supabase の無料プランの上限（2つ）のため PUMPS と同じプロジェクトを借りている（安部さんが有料化しないと決定）。使うのは kenko_ で始まる表・関数だけ。管理者は `kenko_admins`、知らせは `kenko_notices`（管理画面の上に出る）
 - ログインのメールのリンクは、Supabase が認める行き先が PUMPS のアドレスだけのため pumps-tracker-v2.vercel.app/kenkou-keiei/admin に向け、pumps-tracker-v2 の vercel.json の転送で haki-pro.com へすぐ移している（画面は出ない）
 - 運用・所見の書き方は `shindan/docs/kenko-shindan.md`
+
+## 国産の食品の作り手市場「つくり手いちば」（`ichiba/`。2026-12-10 安部さん指示）
+
+- 安部さんの決定：書体 B（Zen Kaku Gothic New・数字 Figtree。本文は「細い文字ダサい」に合わせ 500）／商品は作り手が出品する市場型＋会員の紹介投稿／決済は Stripe（Connect Express・送金は separate charges and transfers）／送料はお店ごとに地域別＋○円以上で無料＋クール便代／HAKI pro の会社名義／スマホのホーム画面に置けるウェブアプリ
+- 新しいリポジトリは権限で作れなかったため、ここ（HAKI pro のリポジトリ）に置いた。PUMPS には入れない
+- 作り・お金の流れ・本番の手順は `ichiba/README.md`。試験は `cd ichiba && npm test`（DB は PGlite で本物の Postgres を動かす）
+- 「無添加」とだけは書かない（消費者庁ガイドライン 2022）。使っていない添加物を12種類から選ぶ形
+- データの保存先は、Supabase の無料の枠（2つ）を PUMPS と HAKI BASE で使っているため、まだ作っていない。決済とお客様の住所を扱うので PUMPS の保存先は借りない。`VITE_SUPABASE_URL` が空の間は「表示例」のデータで動く
