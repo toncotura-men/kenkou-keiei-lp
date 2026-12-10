@@ -5,6 +5,7 @@ import { api } from '../lib/api.js'
 import { CATEGORIES, FREE_OF } from '../lib/constants.js'
 import { useLoad } from '../lib/store.jsx'
 import { ErrorMsg, Loading, Ph, ProductCard } from '../components/ui.jsx'
+import { Logo, Market } from '../components/Brand.jsx'
 
 export default function Home() {
   const [sp, setSp] = useSearchParams()
@@ -30,8 +31,12 @@ export default function Home() {
   return (
     <div className="wrap">
       <section className="hero">
-        <h1><Ph>原材料で、／食品を選ぶ。</Ph></h1>
-        <p><Ph>国内の作り手の食品を、／袋の裏の表示ラベルの中身で／探せます。</Ph></p>
+        <div className="hero-text">
+          <h1><Logo lines={2} className="big" /></h1>
+          <p className="lead"><Ph>原材料で、／食品を選ぶ市場。</Ph></p>
+          <p><Ph>国内の作り手の食品を、／袋の裏の表示ラベルの中身で／探せます。</Ph></p>
+        </div>
+        <Market />
         <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); set('q', new FormData(e.currentTarget).get('q').trim()) }}>
           <input className="input" name="q" type="search" defaultValue={q} key={q} placeholder="商品名・原材料" aria-label="商品名・原材料でさがす" />
           <button className="btn ink" type="submit">さがす</button>
@@ -49,10 +54,10 @@ export default function Home() {
         </div>
         <div className="filter-row">
           <h2>種類</h2>
-          <div className="kinds">
-            <button type="button" aria-pressed={!category} onClick={() => set('c', '')}>すべて</button>
+          <div className="toggles kinds">
+            <button type="button" className="toggle" aria-pressed={!category} onClick={() => set('c', '')}>すべて</button>
             {CATEGORIES.map((c) => (
-              <button key={c} type="button" aria-pressed={category === c} onClick={() => set('c', category === c ? '' : c)}>{c}</button>
+              <button key={c} type="button" className="toggle" aria-pressed={category === c} onClick={() => set('c', category === c ? '' : c)}>{c}</button>
             ))}
           </div>
         </div>

@@ -5,6 +5,7 @@ import './styles.css'
 import { StoreProvider, useStore } from './lib/store.jsx'
 import { api, IS_DEMO } from './lib/api.js'
 import { APP_NAME } from './lib/constants.js'
+import { Logo } from './components/Brand.jsx'
 import { Loading, Toast } from './components/ui.jsx'
 import Home from './pages/Home.jsx'
 import Product from './pages/Product.jsx'
@@ -25,7 +26,7 @@ function Header() {
   return (
     <header className="head">
       <div className="wrap head-in">
-        <Link to="/" className="logo">{APP_NAME}</Link>
+        <Link to="/" className="logo" aria-label={APP_NAME}><Logo /></Link>
         <form className="head-search" role="search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); nav(`/?q=${encodeURIComponent(q)}`) }}>
           <input className="input" name="q" type="search" placeholder="商品名・原材料でさがす" aria-label="さがす" style={{ minHeight: 42 }} />
         </form>
