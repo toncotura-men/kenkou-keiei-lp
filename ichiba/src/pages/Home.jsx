@@ -32,9 +32,9 @@ export default function Home() {
     <div className="wrap">
       <section className="hero">
         <div className="hero-text">
-          <h1><Logo className="big" /></h1>
-          <p className="lead"><Ph>原材料で、／食品を選ぶ市場。</Ph></p>
-          <p><Ph>国内の作り手の食品を、／袋の裏の表示ラベルの中身で／探せます。</Ph></p>
+          <Logo className="big" />
+          <h1 className="mission"><Ph>食べる物を、／中身で選べる国に。</Ph></h1>
+          <p className="sub"><Ph>国産の食品を、／作り手から直接買える通販です。／原材料と、使っていない添加物から／探せます。</Ph></p>
         </div>
         <Market />
         <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); set('q', new FormData(e.currentTarget).get('q').trim()) }}>
