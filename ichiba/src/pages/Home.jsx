@@ -5,7 +5,7 @@ import { api } from '../lib/api.js'
 import { CATEGORIES, FREE_OF } from '../lib/constants.js'
 import { useLoad } from '../lib/store.jsx'
 import { ErrorMsg, Loading, Ph, ProductCard } from '../components/ui.jsx'
-import { Logo, Market } from '../components/Brand.jsx'
+import { Logo, Market, WalkScene } from '../components/Brand.jsx'
 
 export default function Home() {
   const [sp, setSp] = useSearchParams()
@@ -79,6 +79,7 @@ export default function Home() {
       <ErrorMsg error={error} onRetry={reload} />
       {loading && !data ? <Loading /> : data && data.length === 0 ? (
         <div className="empty">
+          <WalkScene />
           <p>この条件に合う商品は、まだありません。</p>
           {filtered && <button className="btn" onClick={() => setSp({}, { replace: true })}>条件をはずす</button>}
         </div>

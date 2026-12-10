@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { STORAGE, yen } from '../lib/constants.js'
 import { useStore } from '../lib/store.jsx'
+import { ToteScene } from './Brand.jsx'
 
 // 見出しなどを「／」で区切って、まとまりの途中で折れないようにする
 export function Ph({ children }) {
@@ -89,6 +90,7 @@ export function ErrorMsg({ error, onRetry }) {
 export function NeedLogin({ next, text = 'この画面はログインすると使えます。' }) {
   return (
     <div className="empty">
+      <ToteScene />
       <p>{text}</p>
       <Link className="btn ink" to={`/login?next=${encodeURIComponent(next)}`}>ログインする</Link>
     </div>

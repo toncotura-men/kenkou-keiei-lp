@@ -5,6 +5,7 @@ import { api } from '../lib/api.js'
 import { PREF_NAMES, yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
 import { ErrorMsg, Field, fmtDate, Loading, NeedLogin, ORDER_STATE, PRODUCT_STATE, ProductCard } from '../components/ui.jsx'
+import { ToteScene, WalkScene } from '../components/Brand.jsx'
 
 export const addressLine = (a) => `〒${a.postal_code} ${a.prefecture}${a.city}${a.line1}${a.line2 ? ' ' + a.line2 : ''}　${a.full_name}　${a.phone}`
 
@@ -60,7 +61,7 @@ function Orders() {
   const { data, error, loading } = useLoad(() => api.myOrders(), [])
   if (loading) return <Loading />
   if (error) return <ErrorMsg error={error} />
-  if (!data.length) return <div className="empty"><p>まだ注文はありません。</p><Link className="btn" to="/?b=1">買える商品をさがす</Link></div>
+  if (!data.length) return <div className="empty"><WalkScene /><p>まだ注文はありません。</p><Link className="btn" to="/?b=1">買える商品をさがす</Link></div>
   return (
     <div className="rows">
       {data.map((o) => (
@@ -79,7 +80,7 @@ function Favorites() {
   const { data, error, loading } = useLoad(() => api.favorites(), [])
   if (loading) return <Loading />
   if (error) return <ErrorMsg error={error} />
-  if (!data.length) return <div className="empty"><p>お気に入りはまだありません。商品のページで「お気に入りに入れる」を押すと、ここに並びます。</p></div>
+  if (!data.length) return <div className="empty"><ToteScene /><p>お気に入りはまだありません。商品のページで「お気に入りに入れる」を押すと、ここに並びます。</p></div>
   return <div className="items">{data.map((p) => <ProductCard key={p.id} p={p} />)}</div>
 }
 

@@ -5,6 +5,7 @@ import { api, IS_DEMO } from '../lib/api.js'
 import { CARRIERS, PREF_NAMES, STORAGE, ZONES, yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
 import { ErrorMsg, Field, fmtDate, Loading, NeedLogin, ORDER_STATE, Ph, PRODUCT_STATE } from '../components/ui.jsx'
+import { StallScene } from '../components/Brand.jsx'
 import ProductForm from '../components/ProductForm.jsx'
 import { addressLine } from './Me.jsx'
 
@@ -271,7 +272,8 @@ export default function Sell() {
   if (user === undefined || (user && loading && !shop)) return <div className="wrap"><Loading /></div>
   if (!user || !shop) return (
     <div className="wrap page" style={{ maxWidth: 860 }}>
-      <div style={{ display: 'grid', gap: 14 }}>
+      <div className="intro">
+        <StallScene />
         <h1><Ph>作った食品を、／原材料ごと／届ける。</Ph></h1>
         <p>国内で食品を作っている方のための出店です。原材料と使っていない添加物を、そのまま伝えられます。</p>
         <table className="spec">

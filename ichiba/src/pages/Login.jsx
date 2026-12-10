@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { api, IS_DEMO } from '../lib/api.js'
 import { useStore } from '../lib/store.jsx'
 import { ErrorMsg } from '../components/ui.jsx'
+import { ToteScene } from '../components/Brand.jsx'
 
 export default function Login() {
   const [sp] = useSearchParams()
@@ -31,6 +32,7 @@ export default function Login() {
 
   return (
     <div className="wrap login">
+      <ToteScene />
       <h1 style={{ fontSize: 28 }}>ログイン・会員登録</h1>
       {step === 'email' ? (
         <form className="stack" onSubmit={send}>

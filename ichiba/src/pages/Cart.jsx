@@ -5,6 +5,7 @@ import { api } from '../lib/api.js'
 import { yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
 import { ErrorMsg, Loading, Qty } from '../components/ui.jsx'
+import { ToteScene } from '../components/Brand.jsx'
 import { AddressForm, addressLine } from './Me.jsx'
 
 export default function Cart() {
@@ -48,7 +49,7 @@ export default function Cart() {
   }
 
   if (!cart.length) return (
-    <div className="wrap page"><h1>カート</h1><div className="empty"><p>カートは空です。</p><Link className="btn ink" to="/?b=1">買える商品をさがす</Link></div></div>
+    <div className="wrap page"><h1>カート</h1><div className="empty"><ToteScene /><p>カートは空です。</p><Link className="btn ink" to="/?b=1">買える商品をさがす</Link></div></div>
   )
   if (products.loading && !products.data) return <div className="wrap"><Loading /></div>
 
