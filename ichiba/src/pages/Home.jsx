@@ -47,6 +47,7 @@ export default function Home() {
         <div className="filter-row">
           <h2>使っていない添加物</h2>
           <div className="toggles">
+            <button type="button" className="toggle" aria-pressed={freeOf.length === FREE_OF.length} onClick={() => set('f', freeOf.length === FREE_OF.length ? '' : FREE_OF.join('|'))}>すべて</button>
             {FREE_OF.map((f) => (
               <button key={f} type="button" className="toggle" aria-pressed={freeOf.includes(f)} onClick={() => toggleFree(f)}>{f}</button>
             ))}
