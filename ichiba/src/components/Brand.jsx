@@ -1,36 +1,14 @@
 // 名前の文字（オリーブ色・かすれ）と、市場の絵。色は安部さんが渡した絵から拾った
 // 赤 #d8361c・青緑 #00808c・からし #e6a40c・オリーブ #717a4a・生成り #f1ead8
 
-let uid = 0
 
 // 「TSUKURITE ICHIBA」。印刷がかすれたように、ところどころ地の色を抜く
-export function Logo({ lines = 1, className = '' }) {
-  const id = `rough${++uid}`
-  const two = lines === 2
-  const w = two ? 640 : 900
-  const h = two ? 250 : 120
+export function Logo({ className = '' }) {
+  // 名前は WANOBA。オレンジ一色の塗りつぶし（かすれなし。2026-12-10 安部さん指定）
   return (
-    <svg className={`logo-mark ${className}`} viewBox={`0 0 ${w} ${h}`} role="img" aria-label="つくり手いちば">
-      <defs>
-        <filter id={id} x="-5%" y="-5%" width="110%" height="110%" filterUnits="objectBoundingBox">
-          <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="7" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -34 0 0 0 25.2" result="m" />
-          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2" result="f" />
-          <feColorMatrix in="f" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -22 0 0 0 17.6" result="fm" />
-          <feComposite in="m" in2="fm" operator="in" result="mask" />
-          <feComposite in="SourceGraphic" in2="mask" operator="in" />
-        </filter>
-      </defs>
-      <g filter={`url(#${id})`} fill="#717a4a" fontFamily="Righteous, 'Figtree', sans-serif" textAnchor="middle" letterSpacing="6">
-        {two ? (
-          <>
-            <text x={w / 2} y="112" fontSize="128" textLength={w - 24} lengthAdjust="spacingAndGlyphs">TSUKURITE</text>
-            <text x={w / 2} y="236" fontSize="128" textLength={(w - 24) * 0.58} lengthAdjust="spacingAndGlyphs">ICHIBA</text>
-          </>
-        ) : (
-          <text x={w / 2} y="96" fontSize="112" textLength={w - 16} lengthAdjust="spacingAndGlyphs">TSUKURITE ICHIBA</text>
-        )}
-      </g>
+    <svg className={`logo-mark ${className}`} viewBox="0 0 560 120" role="img" aria-label="WANOBA">
+      <text x="280" y="100" fill="#ff914d" fontFamily="Righteous, 'Figtree', sans-serif" fontSize="124"
+        textAnchor="middle" textLength="548" lengthAdjust="spacingAndGlyphs">WANOBA</text>
     </svg>
   )
 }

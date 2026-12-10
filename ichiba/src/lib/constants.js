@@ -1,5 +1,5 @@
 // 市場で使う決まった値（DB の決まりと同じ中身にする）
-export const APP_NAME = 'つくり手いちば'
+export const APP_NAME = 'WANOBA'
 
 export const FREE_OF = ['保存料', '着色料', '甘味料', '調味料（アミノ酸等）', '香料', '発色剤', '漂白剤', '増粘剤・安定剤', '乳化剤', 'pH調整剤', '酸化防止剤', '防かび剤']
 

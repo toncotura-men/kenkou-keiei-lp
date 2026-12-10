@@ -32,7 +32,7 @@ export default function Home() {
     <div className="wrap">
       <section className="hero">
         <div className="hero-text">
-          <h1><Logo lines={2} className="big" /></h1>
+          <h1><Logo className="big" /></h1>
           <p className="lead"><Ph>原材料で、／食品を選ぶ市場。</Ph></p>
           <p><Ph>国内の作り手の食品を、／袋の裏の表示ラベルの中身で／探せます。</Ph></p>
         </div>
