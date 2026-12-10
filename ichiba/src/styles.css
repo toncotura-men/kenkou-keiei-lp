@@ -340,3 +340,12 @@ main { min-height: 70vh; padding-bottom: 96px; }
 .line .qty { box-shadow: 3px 3px 0 var(--ink); }
 .qty output { border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+
+/* 一覧の商品の写真（2026-12-10 安部さん「選んだ商品をちゃんと表示」）。写真を大きく、行の高さいっぱいに */
+.item.has-pic { grid-template-columns: 104px 1fr; column-gap: 16px; align-items: start; }
+.item-pic { grid-row: 1 / span 4; width: 104px; height: 104px; border-radius: 2px; }
+@media (min-width: 900px) { .item.has-pic { grid-template-columns: 132px 1fr; column-gap: 20px; } .item-pic { width: 132px; height: 132px; } }
+.item:hover .item-pic img { transform: scale(1.03); }
+.item-pic img { transition: transform .3s var(--ease); }
+.pd-pic, .thumbs button { border-radius: 2px; }
+.item-name { word-break: keep-all; overflow-wrap: anywhere; }

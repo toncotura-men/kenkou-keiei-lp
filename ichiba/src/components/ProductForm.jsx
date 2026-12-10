@@ -73,6 +73,7 @@ export default function ProductForm({ initial, mode, onSaved, onCancel }) {
   const save = async (status) => {
     setErr('')
     if (clash.length) { setErr(`「使っていない」に選んだ ${clash.join('・')} が、添加物の欄に書かれています。どちらかを直してください。`); return }
+    if (mode === 'shop' && status !== 'draft' && !p.images.length) { setErr('商品の写真を1枚以上入れてください。'); return }
     if (mode === 'post' && !p.label_image) { setErr('表示ラベル（原材料が書かれた面）の写真を入れてください。'); return }
     setBusy(true)
     try {
@@ -134,7 +135,7 @@ export default function ProductForm({ initial, mode, onSaved, onCancel }) {
         </div>
       )}
 
-      <Photos label="商品の写真" hint="最初の1枚が一覧に出ます。5枚まで。" list={p.images} onChange={(v) => setP({ ...p, images: v })} />
+      <Photos label="商品の写真" req={mode === 'shop'} hint={mode === 'shop' ? '1枚以上必要です。最初の1枚が一覧に出ます。5枚まで。' : '最初の1枚が一覧に出ます。5枚まで。'} list={p.images} onChange={(v) => setP({ ...p, images: v })} />
       <Photos label="表示ラベルの写真" req={mode === 'post'} max={1} hint="原材料名と添加物が読める写真。審査で、入力と同じか確かめます。"
         list={p.label_image ? [p.label_image] : []} onChange={(v) => setP({ ...p, label_image: v[0] ?? null })} />
 

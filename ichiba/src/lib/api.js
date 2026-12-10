@@ -184,7 +184,7 @@ const real = {
 }
 
 // ───────────────── 表示例（この端末の中だけ） ─────────────────
-const KEY_DB = 'ichiba_demo_v1'
+const KEY_DB = 'ichiba_demo_v2'
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY_DB)) ?? seed() } catch { return seed() } }
 let D = typeof localStorage === 'undefined' ? seed() : load()
 const save = () => { try { localStorage.setItem(KEY_DB, JSON.stringify(D)) } catch { /* 容量いっぱい */ } }

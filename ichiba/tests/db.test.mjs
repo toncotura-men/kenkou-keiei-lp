@@ -34,6 +34,7 @@ async function setup() {
   await db.exec(readFileSync(new URL('../supabase/migrations/0001_init.sql', import.meta.url), 'utf8'))
   await db.exec(readFileSync(new URL('../supabase/migrations/0002_shop_photo.sql', import.meta.url), 'utf8'))
   await db.exec(readFileSync(new URL('../supabase/migrations/0003_settings_private.sql', import.meta.url), 'utf8'))
+  await db.exec(readFileSync(new URL('../supabase/migrations/0004_product_photo_required.sql', import.meta.url), 'utf8'))
   await db.exec(GRANTS)
   for (const [k, id] of Object.entries(U)) await db.query('insert into auth.users values ($1,$2)', [id, k + '@example.jp'])
   await db.query("update profiles set role='admin' where id=$1", [U.admin])
@@ -55,8 +56,8 @@ async function as(db, who, sql, params = []) {
 
 const SHOP = `insert into shops (owner_id, slug, name, prefecture, license_kind, license_number, license_office, legal_name, legal_person, legal_address, legal_phone, legal_email, free_shipping_threshold, cool_fee)
   values ($1,'kamo-miso','加茂のみそ蔵','広島県','許可','第123号','西部保健所','加茂みそ株式会社','加茂 太郎','広島県東広島市1-1','082-000-0000','shop@example.jp', 5000, 300) returning id`
-const PRODUCT = (shop) => `insert into products (shop_id, submitted_by, name, maker, category, ingredients, made_in, content_amount, price, stock, free_of, storage, status)
-  values ('${shop}', '${U.seller}', '米みそ', '加茂みそ株式会社', '調味料', '大豆（広島県産）、米（広島県産）、食塩', '広島県', '1kg', 1200, 10, '{保存料,調味料（アミノ酸等）}', '__S__', 'published') returning id`
+const PRODUCT = (shop) => `insert into products (shop_id, submitted_by, name, maker, category, ingredients, made_in, content_amount, price, stock, free_of, storage, status, images)
+  values ('${shop}', '${U.seller}', '米みそ', '加茂みそ株式会社', '調味料', '大豆（広島県産）、米（広島県産）、食塩', '広島県', '1kg', 1200, 10, '{保存料,調味料（アミノ酸等）}', '__S__', 'published', '{https://x.supabase.co/a.jpg}') returning id`
 
 async function world() {
   const db = await setup()
@@ -72,6 +73,14 @@ async function world() {
 }
 
 test('移行ファイルがそのまま流れる', async () => { await setup() })
+
+test('出店者の商品は写真がないと審査に出せない（下書きはよい）', async () => {
+  const db = await setup()
+  const shop = (await as(db, 'seller', SHOP, [U.seller])).rows[0].id
+  const noPic = PRODUCT(shop).replace('__S__', 'normal').replace(", '{https://x.supabase.co/a.jpg}')", ", '{}')")
+  await assert.rejects(as(db, 'seller', noPic))
+  await as(db, 'seller', noPic.replace("'published', '{}'", "'draft', '{}'"))
+})
 
 test('手数料の率は、ログインしていない人には見えない', async () => {
   const db = await setup()
