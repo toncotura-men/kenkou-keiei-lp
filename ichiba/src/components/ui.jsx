@@ -8,46 +8,54 @@ export function Ph({ children }) {
   return String(children).split('／').map((t, i) => <span className="ph" key={i}>{t}</span>)
 }
 
-// 写真がない時は、原材料を大きく見せる
-export function LabelPic({ p }) {
-  const words = (p.ingredients ?? '').replace(/（[^）]*）/g, '').split(/[、,]/).map((s) => s.trim()).filter(Boolean)
+// 写真（ある時だけ出す。写真のない商品に、代わりの絵は置かない）
+export function Pic({ p }) {
+  const src = p.images?.[0]
+  return src ? <img src={src} alt={p.name} loading="lazy" /> : null
+}
+
+// 原材料を「、」ごとのまとまりにして、「食／塩」「広島／県産」のように折れないようにする
+export function Ingr({ text }) {
+  const parts = String(text ?? '').split('、')
+  return parts.map((t, i) => <span className="ph" key={i}>{t}{i < parts.length - 1 ? '、' : ''}</span>)
+}
+
+// 「保存料・着色料・甘味料 ほか3種」を、言葉の途中で折れないように並べる
+export function FreeOf({ list, max = 3 }) {
+  if (!list?.length) return null
+  const shown = list.slice(0, max)
   return (
-    <div className="label-pic" aria-hidden="true">
-      <span className="lp-k">原材料</span>
-      <span className="lp-v">
-        {words.slice(0, 4).map((w, i) => <span className="ph" key={i}>{w}{i < Math.min(words.length, 4) - 1 ? '・' : ''}</span>)}
-        {words.length > 4 && <span className="ph">ほか</span>}
-      </span>
-      <span className="lp-n">{p.content_amount}</span>
-    </div>
+    <>
+      {shown.map((f, i) => <span className="ph" key={f}>{f}{i < shown.length - 1 ? '・' : ''}</span>)}
+      {list.length > max && <span className="ph">&nbsp;ほか{list.length - max}種</span>}
+    </>
   )
 }
 
-export function Pic({ p, big }) {
-  const src = p.images?.[0]
-  return src ? <img src={src} alt={p.name} loading="lazy" /> : <div className={big ? 'big' : ''}><LabelPic p={p} /></div>
-}
-
-export function freeOfText(list) {
-  if (!list?.length) return ''
-  return list.length > 3 ? `${list.slice(0, 3).join('・')} ほか${list.length - 3}種 不使用` : `${list.join('・')} 不使用`
-}
-
+// 一覧の1行：食品表示の「名称・原材料名」をそのまま読ませる
 export function ProductCard({ p }) {
   const sellable = !!p.shop_id
+  const src = p.images?.[0]
   return (
-    <Link to={`/p/${p.id}`} className="card">
-      <div className="card-pic"><Pic p={p} /></div>
-      <div className="card-body">
-        <span className="card-name">{p.name}</span>
-        <span className="card-meta">{p.shops?.name ?? p.maker}・{p.made_in}{p.storage !== 'normal' ? `・${STORAGE[p.storage]}` : ''}</span>
-        {p.free_of?.length > 0 && <span className="card-free">{freeOfText(p.free_of)}</span>}
-        <span className="card-price">
+    <Link to={`/p/${p.id}`} className={`item${src ? ' has-pic' : ''}`}>
+      {src && <span className="item-pic"><img src={src} alt="" loading="lazy" /></span>}
+      <span className="item-head">
+        <span className="item-name">{p.name}</span>
+        <span className="item-price">
           {sellable ? <span className="num">{yen(p.price)}</span> : <span className="tag-post">紹介のみ</span>}
           {sellable && p.stock === 0 && <span className="tag-out">売り切れ</span>}
           {sellable && p.stock > 0 && p.stock <= 5 && <span className="tag-out">残り{p.stock}個</span>}
         </span>
-      </div>
+      </span>
+      <span className="item-meta">
+        <span><span className="ph">{p.shops?.name ?? p.maker}</span><span className="ph">（{p.made_in}）</span></span>
+        <span className="ph">{p.content_amount}</span>
+        {p.storage !== 'normal' && <span className="ph">{STORAGE[p.storage]}</span>}
+      </span>
+      <span className="item-label">
+        <span className="k">原材料名</span><span className="v"><Ingr text={p.ingredients} /></span>
+        {p.free_of?.length > 0 && <><span className="k">不使用</span><span className="v"><FreeOf list={p.free_of} /></span></>}
+      </span>
     </Link>
   )
 }

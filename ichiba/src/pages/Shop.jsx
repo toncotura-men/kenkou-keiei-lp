@@ -59,7 +59,7 @@ export default function Shop() {
       </div>
       <section className="sec">
         <h2>商品</h2>
-        {s.products.length ? <div className="cards">{s.products.map((p) => <ProductCard key={p.id} p={p} />)}</div> : <p>いま出している商品はありません。</p>}
+        {s.products.length ? <div className="items">{s.products.map((p) => <ProductCard key={p.id} p={p} />)}</div> : <p>いま出している商品はありません。</p>}
       </section>
       <div className="grid2" style={{ alignItems: 'start', gap: 32 }}>
         <section className="sec"><h2>送料</h2><RatesTable s={s} rates={s.rates} /></section>

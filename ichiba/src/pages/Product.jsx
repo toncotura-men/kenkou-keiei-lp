@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import { ALLERGENS_REQUIRED, PREF_NAMES, STORAGE, yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
-import { ErrorMsg, Loading, Pic, Qty } from '../components/ui.jsx'
+import { ErrorMsg, Ingr, Loading, Qty } from '../components/ui.jsx'
 
 export default function Product() {
   const { id } = useParams()
@@ -41,30 +41,32 @@ export default function Product() {
 
   return (
     <div className="wrap">
-      <article className="pd">
-        <div>
-          <div className="pd-pic">{p.images?.length ? <img src={p.images[img]} alt={p.name} /> : <Pic p={p} big />}</div>
-          {p.images?.length > 1 && (
-            <div className="thumbs">
-              {p.images.map((src, i) => (
-                <button key={src} aria-pressed={i === img} onClick={() => setImg(i)} aria-label={`写真${i + 1}`}><img src={src} alt="" /></button>
-              ))}
-            </div>
-          )}
-        </div>
+      <article className={`pd${p.images?.length ? ' has-pic' : ''}`}>
+        {p.images?.length > 0 && (
+          <div className="pd-media">
+            <div className="pd-pic"><img src={p.images[img]} alt={p.name} /></div>
+            {p.images.length > 1 && (
+              <div className="thumbs">
+                {p.images.map((src, i) => (
+                  <button key={src} aria-pressed={i === img} onClick={() => setImg(i)} aria-label={`写真${i + 1}`}><img src={src} alt="" /></button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="pd-side">
           <div style={{ display: 'grid', gap: 8 }}>
             <h1>{p.name}</h1>
             <p className="pd-shop">
-              {sellable ? <>販売：<Link to={`/s/${p.shops.slug}`}>{p.shops.name}</Link>（{p.shops.prefecture}）</> : <>製造：{p.maker}</>}
+              {sellable ? <>販売　<Link to={`/s/${p.shops.slug}`}>{p.shops.name}</Link><span className="ph">（{p.shops.prefecture}）</span></> : <>製造　{p.maker}</>}
             </p>
           </div>
 
           {p.free_of?.length > 0 && (
             <div className="sec">
               <h2>使っていない添加物</h2>
-              <div className="free-list">{p.free_of.map((f) => <span key={f}>{f}</span>)}</div>
+              <p className="free-list">{p.free_of.map((f, i) => <span className="ph" key={f}>{f}{i < p.free_of.length - 1 ? '・' : ''}</span>)}</p>
               <p className="note">作り手が表示ラベルにもとづいて登録した内容です。</p>
             </div>
           )}
@@ -107,29 +109,30 @@ export default function Product() {
 
           {p.description && <p>{p.description}</p>}
 
-          <div className="sec">
-            <h2>表示ラベル</h2>
-            <table className="spec">
-              <tbody>
-                <tr><th>名称</th><td>{p.name}</td></tr>
-                <tr><th>原材料名</th><td>{p.ingredients}</td></tr>
-                <tr><th>添加物</th><td>{p.additives?.trim() ? p.additives : '表示なし'}</td></tr>
-                {p.origin && <tr><th>原料の産地</th><td>{p.origin}</td></tr>}
-                <tr><th>内容量</th><td>{p.content_amount}</td></tr>
-                {p.best_before && <tr><th>賞味期限</th><td>{p.best_before}</td></tr>}
-                <tr><th>保存方法</th><td>{STORAGE[p.storage]}</td></tr>
-                <tr><th>製造者</th><td>{p.maker}（{p.made_in}）</td></tr>
-                <tr><th>アレルギー</th><td>
-                  {p.allergens.length === 0 ? '表示なし' : <>
-                    {required.length > 0 && <span className="allergy">{required.join('・')}</span>}
-                    {required.length > 0 && recommended.length > 0 && '・'}
-                    {recommended.join('・')}
-                  </>}
-                </td></tr>
-              </tbody>
-            </table>
-            <p className="note">アレルギーのある方は、届いた商品の表示も必ず確かめてください。</p>
-          </div>
+        </div>
+
+        <div className="sec label-sec">
+          <h2>表示ラベル</h2>
+          <table className="spec">
+            <tbody>
+              <tr><th>名称</th><td>{p.name}</td></tr>
+              <tr><th>原材料名</th><td><Ingr text={p.ingredients} /></td></tr>
+              <tr><th>添加物</th><td>{p.additives?.trim() ? <Ingr text={p.additives} /> : '表示なし'}</td></tr>
+              {p.origin && <tr><th>原料の産地</th><td>{p.origin}</td></tr>}
+              <tr><th>内容量</th><td>{p.content_amount}</td></tr>
+              {p.best_before && <tr><th>賞味期限</th><td>{p.best_before}</td></tr>}
+              <tr><th>保存方法</th><td>{STORAGE[p.storage]}</td></tr>
+              <tr><th>製造者</th><td><span className="ph">{p.maker}</span><span className="ph">（{p.made_in}）</span></td></tr>
+              <tr><th>アレルギー</th><td>
+                {p.allergens.length === 0 ? '表示なし' : <>
+                  {required.length > 0 && <span className="allergy">{required.join('・')}</span>}
+                  {required.length > 0 && recommended.length > 0 && '・'}
+                  {recommended.join('・')}
+                </>}
+              </td></tr>
+            </tbody>
+          </table>
+          <p className="note">アレルギーのある方は、届いた商品の表示も必ず確かめてください。</p>
         </div>
       </article>
     </div>

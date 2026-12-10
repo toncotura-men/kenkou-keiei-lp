@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import { yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
-import { ErrorMsg, Loading, Pic, Qty } from '../components/ui.jsx'
+import { ErrorMsg, Loading, Qty } from '../components/ui.jsx'
 import { AddressForm, addressLine } from './Me.jsx'
 
 export default function Cart() {
@@ -67,8 +67,8 @@ export default function Cart() {
               <section key={g.key} className="shop-block">
                 <h2>{g.name}</h2>
                 {g.lines.map(({ c, p }) => (
-                  <div className="line" key={p.id}>
-                    <Link to={`/p/${p.id}`} className="line-pic"><Pic p={p} /></Link>
+                  <div className={`line${p.images?.[0] ? ' has-pic' : ''}`} key={p.id}>
+                    {p.images?.[0] && <Link to={`/p/${p.id}`} className="line-pic"><img src={p.images[0]} alt="" /></Link>}
                     <div style={{ display: 'grid', gap: 6 }}>
                       <Link to={`/p/${p.id}`} className="line-name">{p.name}</Link>
                       <span className="line-sub">{p.content_amount}{p.storage !== 'normal' ? `・${p.storage === 'cool' ? '冷蔵' : '冷凍'}` : ''}</span>
@@ -94,7 +94,7 @@ export default function Cart() {
 
         <aside className="cart-sum">
           <div className="sec">
-            <h2 style={{ fontSize: 16 }}>お届け先</h2>
+            <h2>お届け先</h2>
             {!user ? (
               <>
                 <p className="hint">注文にはログインが要ります。カートの中身はそのまま残ります。</p>
@@ -119,8 +119,8 @@ export default function Cart() {
           </div>
           {quote?.errors?.length > 0 && <div className="msg err">{quote.errors.map((e) => e.message).join('\n')}</div>}
           {user && addr && (
-            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.6, cursor: 'pointer' }}>
-              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2, accentColor: '#1e201a' }} />
+            <label className="check agree">
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
               <span><Link to="/docs/terms">利用規約</Link>と、各お店の<Link to="/docs/tokusho">特定商取引法にもとづく表示</Link>（返品の決まり）を確かめました</span>
             </label>
           )}

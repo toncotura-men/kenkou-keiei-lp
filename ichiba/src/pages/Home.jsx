@@ -31,9 +31,9 @@ export default function Home() {
     <div className="wrap">
       <section className="hero">
         <h1><Ph>原材料で、／食品を選ぶ。</Ph></h1>
-        <p>国内の作り手がつくった食品を、原材料と「使っていない添加物」で探せます。表示ラベルの中身を、そのまま載せています。</p>
+        <p><Ph>国内の作り手の食品を、／袋の裏の表示ラベルの中身で／探せます。</Ph></p>
         <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); set('q', new FormData(e.currentTarget).get('q').trim()) }}>
-          <input className="input" name="q" type="search" defaultValue={q} key={q} placeholder="商品名・原材料（例：大豆、てんさい糖）" aria-label="商品名・原材料でさがす" />
+          <input className="input" name="q" type="search" defaultValue={q} key={q} placeholder="商品名・原材料" aria-label="商品名・原材料でさがす" />
           <button className="btn ink" type="submit">さがす</button>
         </form>
       </section>
@@ -49,18 +49,19 @@ export default function Home() {
         </div>
         <div className="filter-row">
           <h2>種類</h2>
-          <div className="toggles">
-            <button type="button" className="toggle" aria-pressed={!category} onClick={() => set('c', '')}>すべて</button>
+          <div className="kinds">
+            <button type="button" aria-pressed={!category} onClick={() => set('c', '')}>すべて</button>
             {CATEGORIES.map((c) => (
-              <button key={c} type="button" className="toggle" aria-pressed={category === c} onClick={() => set('c', category === c ? '' : c)}>{c}</button>
+              <button key={c} type="button" aria-pressed={category === c} onClick={() => set('c', category === c ? '' : c)}>{c}</button>
             ))}
           </div>
         </div>
       </section>
 
       <div className="result-bar">
-        <label style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}>
-          <input type="checkbox" checked={buyable} onChange={(e) => set('b', e.target.checked ? '1' : '')} style={{ width: 20, height: 20, accentColor: '#1e201a' }} />
+        <span className="count"><span className="num">{data?.length ?? ''}</span>件</span>
+        <label className="check">
+          <input type="checkbox" checked={buyable} onChange={(e) => set('b', e.target.checked ? '1' : '')} />
           ここで買える物だけ
         </label>
         <select className="select" value={sort} onChange={(e) => set('o', e.target.value === 'new' ? '' : e.target.value)} aria-label="並べる順">
@@ -77,8 +78,8 @@ export default function Home() {
         </div>
       ) : (
         <>
-          {filtered && data && <p className="note" style={{ marginBottom: 16 }}><span className="num">{data.length}</span>件</p>}
-          <div className="cards">{data?.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          
+          <div className="items">{data?.map((p) => <ProductCard key={p.id} p={p} />)}</div>
         </>
       )}
     </div>

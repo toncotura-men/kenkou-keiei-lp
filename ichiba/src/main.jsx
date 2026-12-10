@@ -25,7 +25,7 @@ function Header() {
   return (
     <header className="head">
       <div className="wrap head-in">
-        <Link to="/" className="logo">{APP_NAME}<small>国産の食品を、原材料で選ぶ</small></Link>
+        <Link to="/" className="logo">{APP_NAME}</Link>
         <form className="head-search" role="search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); nav(`/?q=${encodeURIComponent(q)}`) }}>
           <input className="input" name="q" type="search" placeholder="商品名・原材料でさがす" aria-label="さがす" style={{ minHeight: 42 }} />
         </form>

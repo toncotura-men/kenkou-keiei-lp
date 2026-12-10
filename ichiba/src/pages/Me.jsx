@@ -80,7 +80,7 @@ function Favorites() {
   if (loading) return <Loading />
   if (error) return <ErrorMsg error={error} />
   if (!data.length) return <div className="empty"><p>お気に入りはまだありません。商品のページで「お気に入りに入れる」を押すと、ここに並びます。</p></div>
-  return <div className="cards">{data.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+  return <div className="items">{data.map((p) => <ProductCard key={p.id} p={p} />)}</div>
 }
 
 function Addresses() {
