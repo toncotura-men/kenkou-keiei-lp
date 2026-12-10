@@ -33,7 +33,7 @@ export default function Home() {
       <section className="hero">
         <div className="hero-text">
           <Logo className="big" />
-          <h1 className="mission"><Ph>食べる物を、／中身で選べる国に。</Ph></h1>
+          <h1 className="mission"><Ph>10年後の自分に、／胸を張れるものを。</Ph></h1>
           <p className="sub"><Ph>国産の食品を、／作り手から直接買える通販です。／原材料と、使っていない添加物から／探せます。</Ph></p>
         </div>
         <Market />
