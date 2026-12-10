@@ -33,14 +33,14 @@ function Checks({ options, value, onChange, danger }) {
   )
 }
 
-function Photos({ label, hint, list, onChange, max = 5, req }) {
+export function Photos({ label, hint, list, onChange, max = 5, req, size }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const add = async (e) => {
     const files = [...e.target.files].slice(0, max - list.length)
     e.target.value = ''
     setBusy(true); setErr('')
-    try { const urls = []; for (const f of files) urls.push(await api.uploadImage(f)); onChange([...list, ...urls]) } catch (x) { setErr(x.message) } finally { setBusy(false) }
+    try { const urls = []; for (const f of files) urls.push(await api.uploadImage(f, size)); onChange([...list, ...urls]) } catch (x) { setErr(x.message) } finally { setBusy(false) }
   }
   return (
     <div className="field">

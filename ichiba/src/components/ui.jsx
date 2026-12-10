@@ -10,6 +10,12 @@ export function Ph({ children }) {
 }
 
 // 写真（ある時だけ出す。写真のない商品に、代わりの絵は置かない）
+// 出店者の顔写真（あるときだけ出す）
+export function Face({ shop, size = 'm' }) {
+  if (!shop?.photo_url) return null
+  return <img className={`face ${size}`} src={shop.photo_url} alt={shop.photo_name ? `${shop.photo_name}さん` : `${shop.name}の作り手`} loading="lazy" />
+}
+
 export function Pic({ p }) {
   const src = p.images?.[0]
   return src ? <img src={src} alt={p.name} loading="lazy" /> : null

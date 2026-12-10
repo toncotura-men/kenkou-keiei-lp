@@ -8,7 +8,7 @@ PUMPS（野球スクール）とは別。PUMPS のリポジトリ・アプリ・
 | 部分 | 使う物 | 場所 |
 |---|---|---|
 | 画面 | React 18 + Vite（スマホのホーム画面に置けるウェブアプリ） | `src/` |
-| 会員・データ・写真 | Supabase（メールに届く6桁のコードでログイン） | `supabase/migrations/0001_init.sql` |
+| 会員・データ・写真 | Supabase（メールに届く6桁のコードでログイン） | `supabase/migrations/0001_init.sql`・`0002_shop_photo.sql` |
 | 決済・送金 | Stripe Checkout ＋ Stripe Connect（Express） | `supabase/functions/` |
 
 ### お金の流れ（separate charges and transfers）
@@ -47,7 +47,7 @@ npm run build
 
 ## 本番にする手順
 
-1. **Supabase のプロジェクトを作る**（東京）。`supabase/migrations/0001_init.sql` を SQL Editor で流す
+1. **Supabase のプロジェクトを作る**（東京）。`supabase/migrations/` の SQL を番号の順に SQL Editor で流す
 2. Authentication → Email：OTP を6桁、テンプレートに `{{ .Token }}` を入れる。送信元は独自のメール（SMTP）を設定する
 3. 管理者にする：`update profiles set role = 'admin' where id = (select id from auth.users where email = '…');`
 4. **Stripe**：HAKI pro の会社でアカウントを作り、Connect を有効にする（プラットフォームの種類は「マーケットプレイス」）

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import { ALLERGENS_REQUIRED, PREF_NAMES, STORAGE, yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
-import { ErrorMsg, Ingr, Loading, Qty } from '../components/ui.jsx'
+import { ErrorMsg, Ingr, Loading, Qty, Face } from '../components/ui.jsx'
 
 export default function Product() {
   const { id } = useParams()
@@ -58,8 +58,11 @@ export default function Product() {
         <div className="pd-side">
           <div style={{ display: 'grid', gap: 8 }}>
             <h1>{p.name}</h1>
-            <p className="pd-shop">
-              {sellable ? <>販売　<Link to={`/s/${p.shops.slug}`}>{p.shops.name}</Link><span className="ph">（{p.shops.prefecture}）</span></> : <>製造　{p.maker}</>}
+            <p className={`pd-shop${sellable && p.shops.photo_url ? ' with-face' : ''}`}>
+              {sellable ? <>
+                <Link to={`/s/${p.shops.slug}`} tabIndex={-1} aria-hidden="true"><Face shop={p.shops} size="s" /></Link>
+                <span>販売　<Link to={`/s/${p.shops.slug}`}>{p.shops.name}</Link><span className="ph">（{p.shops.prefecture}）</span>{p.shops.photo_name && <><br />作り手　<span className="ph">{p.shops.photo_name}</span></>}</span>
+              </> : <>製造　{p.maker}</>}
             </p>
           </div>
 

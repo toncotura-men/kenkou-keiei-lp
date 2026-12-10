@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import { ZONES, yen } from '../lib/constants.js'
 import { useLoad } from '../lib/store.jsx'
-import { ErrorMsg, Loading, ProductCard } from '../components/ui.jsx'
+import { ErrorMsg, Face, Loading, ProductCard } from '../components/ui.jsx'
 
 export function LegalTable({ s }) {
   return (
@@ -52,10 +52,13 @@ export default function Shop() {
   if (!s) return <div className="wrap empty"><p>このお店は見つかりませんでした。</p><Link className="btn" to="/">さがす画面へ</Link></div>
   return (
     <div className="wrap page">
-      <div style={{ display: 'grid', gap: 10, maxWidth: 720 }}>
-        <h1 style={{ fontSize: 'clamp(26px,5vw,36px)' }}>{s.name}</h1>
-        <p className="pd-shop">{s.prefecture}</p>
-        {s.intro && <p>{s.intro}</p>}
+      <div className={`shop-head${s.photo_url ? ' has-face' : ''}`}>
+        <Face shop={s} size="l" />
+        <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
+          <h1 style={{ fontSize: 'clamp(26px,5vw,36px)' }}>{s.name}</h1>
+          <p className="pd-shop">{s.prefecture}{s.photo_name && <>　作り手　<span className="ph">{s.photo_name}</span></>}</p>
+          {s.intro && <p>{s.intro}</p>}
+        </div>
       </div>
       <section className="sec">
         <h2>商品</h2>

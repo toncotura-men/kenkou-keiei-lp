@@ -156,9 +156,9 @@ const real = {
     const { error } = await sb.functions.invoke('order-cancel', { body: { order_shop_id: id, reason } })
     if (error) { const b = await error.context?.json?.().catch(() => null); throw new Error(b?.error ?? '取り消せませんでした') }
   },
-  async uploadImage(file) {
+  async uploadImage(file, max = 1600) {
     const u = await this.session()
-    const blob = await shrink(file)
+    const blob = await shrink(file, max)
     const path = `${u.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
     must(await sb.storage.from('product-images').upload(path, blob, { contentType: 'image/jpeg' }))
     return sb.storage.from('product-images').getPublicUrl(path).data.publicUrl
@@ -340,7 +340,7 @@ const demo = {
     }
     save()
   },
-  async uploadImage(file) { need(); return readAsDataUrl(await shrink(file, 900)) },
+  async uploadImage(file, max = 900) { need(); return readAsDataUrl(await shrink(file, Math.min(max, 900))) },
   async myPosts() { const u = need(); return D.products.filter((p) => !p.shop_id && p.submitted_by === u.id) },
 
   async adminQueue() {

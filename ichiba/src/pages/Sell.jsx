@@ -6,7 +6,7 @@ import { CARRIERS, PREF_NAMES, STORAGE, ZONES, yen } from '../lib/constants.js'
 import { useLoad, useStore } from '../lib/store.jsx'
 import { ErrorMsg, Field, fmtDate, Loading, NeedLogin, ORDER_STATE, Ph, PRODUCT_STATE } from '../components/ui.jsx'
 import { StallScene } from '../components/Brand.jsx'
-import ProductForm from '../components/ProductForm.jsx'
+import ProductForm, { Photos } from '../components/ProductForm.jsx'
 import { addressLine } from './Me.jsx'
 
 const SHOP_EMPTY = {
@@ -14,7 +14,7 @@ const SHOP_EMPTY = {
   legal_name: '', legal_person: '', legal_address: '', legal_phone: '', legal_email: '',
   ship_days: '注文から3営業日以内に発送',
   return_policy: '食品のため、お客様の都合による返品はお受けできません。商品に傷みや誤りがあった場合は、届いてから7日以内にご連絡ください。送料はお店の負担で交換か返金をします。',
-  free_shipping_threshold: '', cool_fee: 330,
+  free_shipping_threshold: '', cool_fee: 330, photo_url: null, photo_name: '',
 }
 
 function ShopForm({ shop, onSaved }) {
@@ -26,7 +26,7 @@ function ShopForm({ shop, onSaved }) {
   const save = async (e) => {
     e.preventDefault(); setErr(''); setBusy(true)
     try {
-      const row = { ...s, slug: s.slug.trim().toLowerCase(), cool_fee: Number(s.cool_fee || 0), free_shipping_threshold: s.free_shipping_threshold === '' ? null : Number(s.free_shipping_threshold) }
+      const row = { ...s, photo_name: s.photo_name?.trim() || null, slug: s.slug.trim().toLowerCase(), cool_fee: Number(s.cool_fee || 0), free_shipping_threshold: s.free_shipping_threshold === '' ? null : Number(s.free_shipping_threshold) }
       delete row.status; delete row.owner_id; delete row.created_at
       onSaved(await api.saveShop(row))
     } catch (x) { setErr(x.message) } finally { setBusy(false) }
@@ -44,6 +44,11 @@ function ShopForm({ shop, onSaved }) {
         </Field>
       </div>
       <Field label="お店の紹介" hint="何を、どこで、どう作っているか"><textarea className="textarea" value={s.intro} onChange={set('intro')} /></Field>
+      <div className="grid2">
+        <Photos label="作り手の顔写真" hint="任意。お店のページと商品のページに出ます。顔がはっきり写った1枚を。" list={s.photo_url ? [s.photo_url] : []} max={1} size={800}
+          onChange={(v) => setS({ ...s, photo_url: v[0] ?? null })} />
+        <Field label="写っている方のお名前" hint="任意。例：山田 花子"><input className="input" maxLength={30} value={s.photo_name ?? ''} onChange={set('photo_name')} /></Field>
+      </div>
 
       <h2>食品の営業許可・届出</h2>
       <p className="hint">食品を作って売るには、保健所の営業許可か営業届出が要ります。審査で確かめます。</p>
