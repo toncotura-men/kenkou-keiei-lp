@@ -9,6 +9,23 @@ export function Ph({ children }) {
   return String(children).split('／').map((t, i) => <span className="ph" key={i}>{t}</span>)
 }
 
+// 会員が書いた文（リクエストなど）を、言葉の切れ目でだけ折る。助詞・句読点は前の言葉にくっつける
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null
+export function Phr({ text }) {
+  if (!text) return null
+  if (!SEG) return text
+  const out = []
+  let pre = ''
+  for (const { segment: t, isWordLike } of SEG.segment(String(text))) {
+    if (/^[おご]$/.test(t)) { pre += t; continue } // 「お店」「ご飯」のお・ごは後ろにつける
+    const w = pre + t; pre = ''
+    if (out.length && (!isWordLike || /^[ぁ-んー]{1,3}$/.test(w)) && !/^\s+$/.test(w)) out[out.length - 1] += w
+    else out.push(w)
+  }
+  if (pre) out.push(pre)
+  return out.map((t, i) => <span className="ph" key={i}>{t}</span>)
+}
+
 // 写真（ある時だけ出す。写真のない商品に、代わりの絵は置かない）
 // 出店者の顔写真（あるときだけ出す）
 export function Face({ shop, size = 'm' }) {

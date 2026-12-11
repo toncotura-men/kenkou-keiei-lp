@@ -35,6 +35,7 @@ async function setup() {
   await db.exec(readFileSync(new URL('../supabase/migrations/0002_shop_photo.sql', import.meta.url), 'utf8'))
   await db.exec(readFileSync(new URL('../supabase/migrations/0003_settings_private.sql', import.meta.url), 'utf8'))
   await db.exec(readFileSync(new URL('../supabase/migrations/0004_product_photo_required.sql', import.meta.url), 'utf8'))
+  await db.exec(readFileSync(new URL('../supabase/migrations/0005_requests.sql', import.meta.url), 'utf8'))
   await db.exec(GRANTS)
   for (const [k, id] of Object.entries(U)) await db.query('insert into auth.users values ($1,$2)', [id, k + '@example.jp'])
   await db.query("update profiles set role='admin' where id=$1", [U.admin])
@@ -191,4 +192,40 @@ test('注文：在庫を押さえる・戻す。見られるのは買った人�
 test('権限は管理者しか変えられない', async () => {
   const db = await setup()
   await assert.rejects(as(db, 'buyer', "update profiles set role='admin' where id=$1", [U.buyer]), /権限/)
+})
+
+test('リクエスト：会員が書き、「欲しい」は1人1回、数は自動', async () => {
+  const { db, shop, miso } = await world()
+  await assert.rejects(as(db, 'anon', "insert into requests (title) values ('国産の小麦のパン')"))
+  const r = (await as(db, 'buyer', "insert into requests (title, status, wants) values ('国産の小麦のパン', 'answered', 99) returning id, status, wants")).rows[0]
+  assert.equal(r.status, 'open'); assert.equal(r.wants, 0)
+  await as(db, 'other', 'insert into request_wants (request_id) values ($1)', [r.id])
+  await as(db, 'seller', 'insert into request_wants (request_id) values ($1)', [r.id])
+  await assert.rejects(as(db, 'other', 'insert into request_wants (request_id) values ($1)', [r.id]))
+  assert.equal((await as(db, 'anon', 'select wants from requests where id=$1', [r.id])).rows[0].wants, 2)
+  await as(db, 'other', 'delete from request_wants where request_id=$1', [r.id])
+  assert.equal((await as(db, 'anon', 'select wants from requests where id=$1', [r.id])).rows[0].wants, 1)
+  // 本人でも数・状態は変えられない
+  await assert.rejects(as(db, 'buyer', 'update requests set wants=500 where id=$1', [r.id]))
+  // お店が応える → 応えあり。よそのお店にはなれない
+  await assert.rejects(as(db, 'other', "insert into request_answers (request_id, shop_id, body) values ($1,$2,'うちにあります')", [r.id, shop]))
+  await as(db, 'seller', "insert into request_answers (request_id, shop_id, product_id, body) values ($1,$2,$3,'近い物があります')", [r.id, shop, miso])
+  assert.equal((await as(db, 'anon', 'select status from requests where id=$1', [r.id])).rows[0].status, 'answered')
+  // 管理者が隠すと、ほかの人には見えない
+  await as(db, 'admin', "update requests set status='hidden' where id=$1", [r.id])
+  assert.equal((await as(db, 'anon', 'select * from requests')).rows.length, 0)
+  assert.equal((await as(db, 'buyer', 'select * from requests')).rows.length, 1)
+})
+
+test('リクエストは1人1日10件まで', async () => {
+  const db = await setup()
+  for (let i = 0; i < 10; i++) await as(db, 'buyer', `insert into requests (title) values ('ほしい物${i}')`)
+  await assert.rejects(as(db, 'buyer', "insert into requests (title) values ('ほしい物10')"), /10件/)
+})
+
+test('審査中のお店はリクエストに応えられない', async () => {
+  const db = await setup()
+  const shop = (await as(db, 'seller', SHOP, [U.seller])).rows[0].id
+  const r = (await as(db, 'buyer', "insert into requests (title) values ('国産のごま油') returning id")).rows[0].id
+  await assert.rejects(as(db, 'seller', "insert into request_answers (request_id, shop_id, body) values ($1,$2,'あります')", [r, shop]), /出店中/)
 })

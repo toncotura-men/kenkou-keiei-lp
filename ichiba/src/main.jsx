@@ -20,6 +20,8 @@ const Sell = lazy(() => import('./pages/Sell.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Docs = lazy(() => import('./pages/Docs.jsx'))
 const About = lazy(() => import('./pages/About.jsx'))
+const Requests = lazy(() => import('./pages/Requests.jsx'))
+const RequestDetail = lazy(() => import('./pages/RequestDetail.jsx'))
 
 function Header() {
   const { count, bump } = useStore()
@@ -33,6 +35,7 @@ function Header() {
         </form>
         <nav className="head-nav" aria-label="メニュー">
           <NavLink to="/" end>さがす</NavLink>
+          <NavLink to="/requests">リクエスト</NavLink>
           <NavLink to="/post">投稿する</NavLink>
           <NavLink to="/sell">出店する</NavLink>
           <NavLink to="/me">マイページ</NavLink>
@@ -48,6 +51,7 @@ function TabBar() {
   return (
     <nav className="tabbar" aria-label="メニュー">
       <NavLink to="/" end>さがす</NavLink>
+      <NavLink to="/requests">リクエスト</NavLink>
       <NavLink to="/me/favorites">お気に入り</NavLink>
       <NavLink to="/cart">カート<span key={bump} className={`count ${bump ? 'bump' : ''}`}>{count}</span></NavLink>
       <NavLink to="/me" end>マイページ</NavLink>
@@ -61,6 +65,7 @@ function Footer() {
       <div className="wrap foot-in">
         <nav aria-label="案内">
           <Link to="/about">WANOBA について</Link>
+          <Link to="/requests">みんなのリクエスト</Link>
           <Link to="/docs/guide">表示の見方</Link>
           <Link to="/post">商品を投稿する</Link>
           <Link to="/sell">出店する</Link>
@@ -113,6 +118,8 @@ function App() {
             <Route path="/admin" element={<Admin />} />
             <Route path="/docs/:name" element={<Docs />} />
             <Route path="/about" element={<About />} />
+            <Route path="/requests" element={<Requests />} />
+            <Route path="/r/:id" element={<RequestDetail />} />
             <Route path="*" element={<div className="wrap empty"><p>このページは見つかりませんでした。</p><Link className="btn" to="/">さがす画面へ</Link></div>} />
           </Routes>
         </Suspense>

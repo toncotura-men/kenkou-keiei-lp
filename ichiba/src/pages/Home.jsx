@@ -1,5 +1,6 @@
 // さがす画面：原材料と「使っていない添加物」で絞りこむ
 import { useMemo } from 'react'
+import { HomeRequests } from '../components/HomeRequests.jsx'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import { CATEGORIES, FREE_OF } from '../lib/constants.js'
@@ -90,6 +91,7 @@ export default function Home() {
           <div className="items">{data?.map((p) => <ProductCard key={p.id} p={p} />)}</div>
         </>
       )}
+      {!filtered && <HomeRequests />}
     </div>
   )
 }

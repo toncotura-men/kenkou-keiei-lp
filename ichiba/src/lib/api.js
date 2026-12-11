@@ -168,6 +168,38 @@ const real = {
     return must(await sb.from('products').select('*').is('shop_id', null).eq('submitted_by', u.id).order('created_at', { ascending: false }))
   },
 
+  // みんなのリクエスト（書いた人の名前は出さない）
+  async requests({ sort = 'wants', category = '', limit = 60 } = {}) {
+    let x = sb.from('requests').select('id, title, body, category, status, wants, created_at, request_answers(count)').in('status', ['open', 'answered'])
+    if (category) x = x.eq('category', category)
+    x = sort === 'new' ? x.order('created_at', { ascending: false }) : x.order('wants', { ascending: false }).order('created_at', { ascending: false })
+    return must(await x.limit(limit)).map((r) => ({ ...r, answers: r.request_answers?.[0]?.count ?? 0 }))
+  },
+  async request(id) {
+    return must(await sb.from('requests').select('id, title, body, category, status, wants, created_at, request_answers(id, body, created_at, shop_id, shops(name, slug), products(id, name, images, price))').eq('id', id).maybeSingle())
+  },
+  async createRequest({ title, body, category }) {
+    return must(await sb.from('requests').insert({ title: title.trim(), body: body?.trim() || null, category: category || null }).select('id').single())
+  },
+  async myWantIds() {
+    const u = await this.session(); if (!u) return []
+    return must(await sb.from('request_wants').select('request_id').eq('user_id', u.id)).map((r) => r.request_id)
+  },
+  async toggleWant(id, on) {
+    const u = await this.session(); if (!u) throw new Error('ログインしてください')
+    if (on) must(await sb.from('request_wants').insert({ request_id: id }))
+    else must(await sb.from('request_wants').delete().eq('request_id', id).eq('user_id', u.id))
+  },
+  async answerRequest(requestId, { shop_id, product_id, body }) {
+    must(await sb.from('request_answers').insert({ request_id: requestId, shop_id, product_id: product_id || null, body: body.trim() }))
+  },
+  async myRequests() {
+    const u = await this.session()
+    return must(await sb.from('requests').select('id, title, status, wants, created_at, request_answers(count)').eq('user_id', u.id).order('created_at', { ascending: false }))
+      .map((r) => ({ ...r, answers: r.request_answers?.[0]?.count ?? 0 }))
+  },
+  async hideRequest(id) { must(await sb.from('requests').update({ status: 'hidden' }).eq('id', id)) },
+
   // 管理
   async adminQueue() {
     const [shops, products, settings] = await Promise.all([
@@ -187,6 +219,9 @@ const real = {
 const KEY_DB = 'ichiba_demo_v2'
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY_DB)) ?? seed() } catch { return seed() } }
 let D = typeof localStorage === 'undefined' ? seed() : load()
+// 前の版の表示例データには、リクエストの表がない
+if (!D.requests) { const f = seed(); Object.assign(D, { requests: f.requests, wants: f.wants, answers: f.answers }) }
+const reqOut = (r) => ({ id: r.id, title: r.title, body: r.body, category: r.category, status: r.status, wants: r.wants, created_at: r.created_at, answers: D.answers.filter((a) => a.request_id === r.id).length })
 const save = () => { try { localStorage.setItem(KEY_DB, JSON.stringify(D)) } catch { /* 容量いっぱい */ } }
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2))
 const listeners = new Set()
@@ -343,6 +378,50 @@ const demo = {
   },
   async uploadImage(file, max = 900) { need(); return readAsDataUrl(await shrink(file, Math.min(max, 900))) },
   async myPosts() { const u = need(); return D.products.filter((p) => !p.shop_id && p.submitted_by === u.id) },
+
+  async requests({ sort = 'wants', category = '' } = {}) {
+    await wait()
+    let list = D.requests.filter((r) => r.status !== 'hidden' && (!category || r.category === category))
+    list = [...list].sort(sort === 'new' ? (a, b) => b.created_at.localeCompare(a.created_at) : (a, b) => b.wants - a.wants || b.created_at.localeCompare(a.created_at))
+    return list.map(reqOut)
+  },
+  async request(id) {
+    await wait()
+    const r = D.requests.find((x) => x.id === id && (x.status !== 'hidden' || x.user_id === me()?.id || isAdmin())); if (!r) return null
+    const answers = D.answers.filter((a) => a.request_id === id).map((a) => {
+      const s = D.shops.find((x) => x.id === a.shop_id); const p = D.products.find((x) => x.id === a.product_id)
+      return { ...a, shops: s ? { name: s.name, slug: s.slug } : null, products: p ? { id: p.id, name: p.name, images: p.images, price: p.price } : null }
+    })
+    return { ...reqOut(r), request_answers: answers }
+  },
+  async createRequest({ title, body, category }) {
+    const u = need(); await wait()
+    const t = title.trim()
+    if (t.length < 2 || t.length > 40) throw new Error('欲しい物は2〜40文字で書いてください')
+    if ((body ?? '').length > 400) throw new Error('くわしい説明は400文字までです')
+    if (D.requests.filter((r) => r.user_id === u.id && Date.now() - Date.parse(r.created_at) < 864e5).length >= 10) throw new Error('リクエストは1日10件までです')
+    const r = { id: uid(), user_id: u.id, title: t, body: body?.trim() || null, category: category || null, status: 'open', wants: 0, created_at: new Date().toISOString() }
+    D.requests.push(r); save(); return { id: r.id }
+  },
+  async myWantIds() { const u = me(); return u ? D.wants.filter((w) => w.user_id === u.id).map((w) => w.request_id) : [] },
+  async toggleWant(id, on) {
+    const u = need()
+    D.wants = D.wants.filter((w) => !(w.request_id === id && w.user_id === u.id))
+    if (on) D.wants.push({ request_id: id, user_id: u.id })
+    const r = D.requests.find((x) => x.id === id); r.wants = Math.max(0, r.wants + (on ? 1 : -1)); save()
+  },
+  async answerRequest(requestId, { shop_id, product_id, body }) {
+    const u = need(); await wait()
+    const s = D.shops.find((x) => x.id === shop_id && x.owner_id === u.id)
+    if (!s || s.status !== 'approved') throw new Error('出店中のお店だけが応えられます')
+    if (!body?.trim()) throw new Error('ひとことを書いてください')
+    if (D.answers.some((a) => a.request_id === requestId && a.shop_id === shop_id)) throw new Error('このリクエストには、もう応えています')
+    D.answers.push({ id: uid(), request_id: requestId, shop_id, product_id: product_id || null, body: body.trim(), created_at: new Date().toISOString() })
+    const r = D.requests.find((x) => x.id === requestId); if (r.status === 'open') r.status = 'answered'
+    save()
+  },
+  async myRequests() { const u = need(); return D.requests.filter((r) => r.user_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(reqOut) },
+  async hideRequest(id) { if (!isAdmin()) throw new Error('この操作はできません'); D.requests.find((r) => r.id === id).status = 'hidden'; save() },
 
   async adminQueue() {
     if (!isAdmin()) throw new Error('この操作はできません')

@@ -268,6 +268,26 @@ function Start({ shop, reload }) {
 
 const TABS = [['start', 'はじめに'], ['orders', '注文'], ['products', '商品'], ['rates', '送料'], ['info', 'お店の情報']]
 
+// いま求められている物（みんなのリクエストの上位）。答えると、欲しい人に届く
+function Wanted() {
+  const { data } = useLoad(() => api.requests({ sort: 'wants', limit: 5 }), [])
+  if (!data?.length) return null
+  return (
+    <section className="panel">
+      <h2>いま求められている食品</h2>
+      <p className="hint">会員が「欲しい」と書いた食品です。作っている物があれば、リクエストを開いて答えてください。</p>
+      <div className="rows">
+        {data.slice(0, 5).map((r) => (
+          <div key={r.id} className="row">
+            <div className="row-head"><Link className="row-title" to={`/r/${r.id}`}>{r.title}</Link><span className="note">欲しい人 <span className="num">{r.wants}</span>人</span></div>
+          </div>
+        ))}
+      </div>
+      <Link to="/requests">リクエストをすべて見る</Link>
+    </section>
+  )
+}
+
 // 出店の条件（ログインした人だけに見せる。手数料は管理の画面の設定から出す）
 
 function Terms() {
@@ -321,6 +341,7 @@ export default function Sell() {
         {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => nav(`/sell/${k}`, { replace: true })}>{label}</button>)}
       </div>
       {tab === 'start' && <Start shop={shop} reload={reload} />}
+      {tab === 'start' && shop.status === 'approved' && <Wanted />}
       {tab === 'orders' && <Orders shop={shop} />}
       {tab === 'products' && <Products shop={shop} />}
       {tab === 'rates' && <Rates shop={shop} onSaved={reload} />}

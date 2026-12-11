@@ -23,6 +23,10 @@ function product(shop_id, o) {
   }
 }
 
+function req(id, title, body, category, wants, created_at, status = 'open') {
+  return { id, user_id: 'demo-member', title, body, category, status, wants, created_at }
+}
+
 export function seed() {
   n = 0
   const shops = [
@@ -52,5 +56,18 @@ export function seed() {
     payouts: shops.map((s) => ({ shop_id: s.id, stripe_account_id: 'acct_demo', charges_ready: true })),
     products, favorites: [], addresses: [], orders: [],
     settings: { fee_rate: 0.1 },
+    // みんなのリクエスト（表示例）
+    requests: [
+      req('r1', '国産小麦だけで作った食パン', 'イーストフードや乳化剤を使っていない物を探しています。近所のお店では見つかりません。', 'パン・菓子', 48, '2026-12-02T09:00:00Z', 'answered'),
+      req('r2', '子どもが食べられる国産のおせんべい', '原材料が米と塩だけのような、シンプルな物がほしいです。', '子どものおやつ', 31, '2026-12-05T12:00:00Z'),
+      req('r3', '国産のごま油', 'ごまの産地まで分かる物があればうれしいです。', '調味料', 22, '2026-12-07T08:00:00Z'),
+      req('r4', '砂糖を使っていない甘酒の小分け', '持ち歩きやすい小さいサイズがほしいです。', '飲み物', 17, '2026-12-08T18:00:00Z', 'answered'),
+      req('r5', '国産の大豆で作った納豆', null, '漬物・発酵食品', 9, '2026-12-10T07:00:00Z'),
+    ],
+    wants: [],
+    answers: [
+      { id: 'a1', request_id: 'r4', shop_id: 's1', product_id: 'p3', body: '米と米こうじだけで作った甘酒があります。小分けのサイズも、いま準備しています。', created_at: '2026-12-09T10:00:00Z' },
+      { id: 'a2', request_id: 'r1', shop_id: 's2', product_id: null, body: '冬のあいだ、国産小麦のパンを試しに焼いています。春に出す予定です。', created_at: '2026-12-06T10:00:00Z' },
+    ],
   }
 }

@@ -132,7 +132,28 @@ function Posts() {
   )
 }
 
-const TABS = [['orders', '注文'], ['favorites', 'お気に入り'], ['addresses', 'お届け先'], ['posts', '投稿']]
+function MyRequests() {
+  const { data, error, loading } = useLoad(() => api.myRequests(), [])
+  if (loading) return <Loading />
+  if (error) return <ErrorMsg error={error} />
+  return (
+    <div className="stack">
+      {data.length === 0 ? <p>まだリクエストはありません。</p> : (
+        <div className="rows">
+          {data.map((r) => (
+            <div key={r.id} className="row">
+              <div className="row-head"><Link className="row-title" to={`/r/${r.id}`}>{r.title}</Link><span className={`state ${r.status === 'answered' ? 'paid' : r.status === 'hidden' ? 'rejected' : 'pending'}`}>{{ open: '答えを待っています', answered: `作り手の答え ${r.answers}件`, hidden: '運営が見えなくしました' }[r.status]}</span></div>
+              <span className="note">欲しい人 <span className="num">{r.wants}</span>人</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <Link className="btn" style={{ justifySelf: 'start' }} to="/requests#new">リクエストを書く</Link>
+    </div>
+  )
+}
+
+const TABS = [['orders', '注文'], ['favorites', 'お気に入り'], ['addresses', 'お届け先'], ['posts', '投稿'], ['requests', 'リクエスト']]
 
 export default function Me() {
   const { tab = 'orders' } = useParams()
@@ -154,6 +175,7 @@ export default function Me() {
         {tab === 'favorites' && <Favorites />}
         {tab === 'addresses' && <Addresses />}
         {tab === 'posts' && <Posts />}
+        {tab === 'requests' && <MyRequests />}
       </div>
       <hr className="rule" />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
