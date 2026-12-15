@@ -1,2 +1,5 @@
 
 node_modules/
+
+# impeccable の実行ファイル置き場（コミットしない）
+.claude/skills/impeccable/scripts/bin/
