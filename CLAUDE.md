@@ -30,13 +30,8 @@
 - 送る文面・個人情報・本番の公開は安いモデルに任せない。「Opusで」「Haikuで」と書けばその通り。決まりと直し方は同じフォルダの README.md
 - 元は pumps-tracker-v2 の同じフォルダ。直すときは3つのリポジトリ（pumps-tracker-v2・company-website・kenkou-keiei-lp）すべてを同じ中身にする
 
-## 健康と働き方の診断（`shindan/`。2026-11-30 PUMPS から引っ越し）
+## 健康と働き方の診断は消した（2026-12-22）
 
-- **【必須】HAKI pro オリジナルのアンケート（QR・報告書・測り直し）は新しい会社に使わない**（2026-12-01 安部さん「オリジナルのアンケートはなしでいい。アクサ生命のアンケートを受けてもらいたい」）。/kenkou-keiei/apply は申し込みの受付だけ。担当者が伺う
-
-- 2026-11-30 安部さん指摘「何で pumps のアプリにこれ入れてるの？健康経営のものだから、野球スクールのアプリに入れないで」。それまで pumps-tracker-v2 の中にあった診断（アンケート・管理画面・報告書・申し込み・ご担当者ページ）を、ここの `shindan/` に移した
-- **HAKI pro の物は PUMPS（野球スクール）のリポジトリ・アプリ・受信箱・ログインに入れない**。新しく作るときも最初から分ける
-- `shindan/` は独立した Vite＋React の作り（LP の Next.js とは別。`tsconfig.json` で除外済み）。**公開は `cd shindan && npm run publish`** で、組み立てた物が haki-pro-website の `kenkou-keiei/k/` に入る。haki-pro-website を main に入れると haki-pro.com/kenkou-keiei/ に出る（Vercel の新しいプロジェクトはこの作業環境の権限では作れなかったため）
-- データの保存先だけは、Supabase の無料プランの上限（2つ）のため PUMPS と同じプロジェクトを借りている（安部さんが有料化しないと決定）。使うのは kenko_ で始まる表・関数だけ。管理者は `kenko_admins`、知らせは `kenko_notices`（管理画面の上に出る）
-- ログインのメールのリンクは、Supabase が認める行き先が PUMPS のアドレスだけのため pumps-tracker-v2.vercel.app/kenkou-keiei/admin に向け、pumps-tracker-v2 の vercel.json の転送で haki-pro.com へすぐ移している（画面は出ない）
-- 運用・所見の書き方は `shindan/docs/kenko-shindan.md`
+- 安部さん「健康診断とかアクサ生命を参考に作ってもらったやつはいらないから消しといて」。`shindan/`（アンケート・管理画面・報告書・申し込み受付）と haki-pro.com/kenkou-keiei/ を消した。**作り直さない**。中身は Git の履歴に残っている
+- データベース（PUMPS と同じ Supabase）の kenko_ で始まる表は残っている（会社の申し込みの記録があるため、勝手に消さない）。毎日の動き `kenko-daily` は止めた
+- HAKI pro の物は PUMPS（野球スクール）のリポジトリ・アプリに入れない
